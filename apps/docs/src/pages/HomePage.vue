@@ -1,0 +1,170 @@
+<script setup lang="ts">
+import CodeBlock from '../components/CodeBlock.vue';
+
+const emit = defineEmits<{ navigate: [path: string] }>();
+
+const quickStart = `import { createExpressionEngine, snapshotProvider } from '@expression/core';
+import { registerStandardFunctions } from '@expression/functions';
+
+// 1. 函数注册表：标准函数 → 不可变快照
+const registry = registerStandardFunctions().buildSnapshot();
+
+// 2. 平台策略：命名空间、函数、属性读取面的上界（缺省即全部拒绝）
+const policy = {
+  tenantId: 't-1',
+  policyVersion: '2026-12-16.1',
+  userId: 'svc-render',
+  permissions: [],
+  allowedNamespaces: ['page', 'form', 'env'],
+  allowedFunctions: registry.definitions.map((d) => d.name),
+  allowedProperties: [
+    { namespace: 'page', pathPattern: '**', access: 'read' as const },
+    { namespace: 'form', pathPattern: '**', access: 'read' as const },
+    { namespace: 'env', pathPattern: '**', access: 'read' as const },
+  ],
+  maxExecutionTime: 50,
+};
+
+// 3. 数据源：只读快照（路径级读取，按命名空间记版本）
+const scope = snapshotProvider({
+  values: {
+    page: {
+      user: { age: 20, enabled: true, name: '张三' },
+      rows: [{ age: 17, name: 'a' }, { age: 20, name: 'b' }, { age: 30, name: 'c' }],
+    },
+    form: {},
+    env: {},
+  },
+  versions: { page: 1, form: 1, env: 1 },
+});
+
+// 4. 引擎实例：每个租户/场景一次，装配期校验失败抛 EngineConfigError
+const engine = createExpressionEngine({ languageVersion: '1.0', registry, policy, scope });
+
+// 5. 编译（配置期）：失败不抛异常，返回结构化诊断
+const compiled = engine.compile('page.user.age >= 18 && page.user.enabled', {
+  profile: 'pure-sync',
+  expectedType: { kind: 'primitive', name: 'boolean' },
+});
+
+if (!compiled.success) {
+  console.error(compiled.diagnostics.map((d) => \`\${d.code}@\${d.span?.start.offset}: \${d.message}\`));
+} else {
+  // 6. 执行上下文：必须由工厂创建，grant + scope + profile + tenantId 缺一即 CONTEXT_INVALID
+  const ctx = engine.createContext({
+    profile: 'pure-sync',
+    grant: {
+      subjectId: 'u-1',
+      tenantId: 't-1',
+      profile: 'pure-sync',
+      namespaces: ['page', 'form', 'env'],
+      functions: registry.definitions.map((d) => d.name),
+      capabilities: [],
+      propertyRules: policy.allowedProperties,
+      policyVersion: policy.policyVersion,
+    },
+    scope,
+    expression: compiled.artifact!,
+    traceId: 'trace-1',
+    tenantId: 't-1',
+  });
+
+  if (ctx.ok) {
+    const outcome = engine.evaluateSync(compiled.artifact!, ctx.value);
+    if (outcome.ok) console.log(outcome.value); // true
+    else console.error(outcome.error.code, outcome.error.message);
+  }
+}`;
+
+const pipeExample = `// 过滤 + 映射：page.rows |> filter(...) |> map(...)
+const compiled = engine.compile(
+  'page.rows |> filter(r => r.age >= 18) |> map(r => r.name)',
+  {
+    profile: 'transform',
+    expectedType: { kind: 'array', element: { kind: 'primitive', name: 'string' } },
+  },
+);`;
+
+const steps = [
+  { n: '01', title: '建 Registry', desc: '标准函数 + 租户自定义函数，全部走 createRegistryBuilder 注册并冻结为快照。', path: '/concepts' },
+  { n: '02', title: '建引擎', desc: 'createExpressionEngine 接收 languageVersion / registry / policy / scope，装配期一次性校验。', path: '/api' },
+  { n: '03', title: '编译', desc: 'engine.compile 走 lex → parse → analyze → 产物装配，失败返回 Diagnostic 数组而不是抛异常。', path: '/api' },
+  { n: '04', title: '建上下文', desc: 'engine.createContext 用 grant / scope / profile / tenantId 组装 ExecutionContext，fail-closed。', path: '/api' },
+  { n: '05', title: '执行', desc: 'engine.evaluateSync 或 evaluateAsync 返回 Result：成功为值，失败为结构化 ExpressionError。', path: '/api' },
+  { n: '06', title: '处理结果', desc: '按 code 分支：授权类提示、类型类标红、预算类降级；统计从 ctx.budget.snapshot() 取。', path: '/concepts' },
+];
+
+const packages = [
+  { name: '@expression/core', desc: '引擎核心：词法、语法、AST、编译器、解释器、安全与预算', path: '/packages' },
+  { name: '@expression/functions', desc: '标准函数库（36 个内置函数，含 10 个高阶原语）', path: '/functions' },
+  { name: '@expression/docs', desc: '本文件站：API 文档、标准函数库、语法速查与表达式实验台', path: '/packages' },
+];
+</script>
+
+<template>
+  <section class="hero">
+    <h1>表达式引擎文档</h1>
+    <p>
+      低代码平台企业级表达式引擎：纯 TypeScript 实现、AST 解释执行、不依赖 eval / new Function。
+      本文件站覆盖核心 API 用法与示例、DSL 语法、标准函数库与错误码，并内置一个可直接运行的表达式实验台。
+    </p>
+    <div class="hero-actions">
+      <button type="button" class="btn primary" @click="emit('navigate', '/playground')">打开表达式实验台</button>
+      <button type="button" class="btn" @click="emit('navigate', '/api')">查看 API 参考</button>
+      <button type="button" class="btn" @click="emit('navigate', '/functions')">标准函数库</button>
+    </div>
+  </section>
+
+  <h2 id="quickstart">快速开始</h2>
+  <p>
+    下面是最小可运行流程：装配 Registry 与策略 → 创建引擎 → 编译表达式 → 创建执行上下文 → 同步求值。
+    示例与 <code>@expression/core</code> 的测试用例保持同一形态，可直接复制到 Node 或浏览器工程。
+  </p>
+  <CodeBlock :code="quickStart" title="minimal.ts" />
+
+  <div class="callout">
+    <strong>六步流程：</strong>Registry 快照 → 引擎实例 → 编译产物 → 执行上下文 → 求值 → Result 分支。
+    引擎在装配期完成全部配置校验（失败抛 <code>EngineConfigError</code>）；编译与求值永不抛异常，一律返回诊断或 <code>Result</code>。
+  </div>
+
+  <h2 id="steps">六步拆解</h2>
+  <div class="card-grid">
+    <div v-for="s in steps" :key="s.n" class="card clickable" @click="emit('navigate', s.path)">
+      <h3><span class="mono muted">{{ s.n }}</span> {{ s.title }}</h3>
+      <p>{{ s.desc }}</p>
+    </div>
+  </div>
+
+  <h2 id="pipe">管道与高阶函数示例</h2>
+  <p>
+    <code>value |> fn(a)</code> 等价于 <code>fn(value, a)</code>：输入固定注入第 0 个实参位。
+    高阶函数（<code>filter</code>、<code>map</code>、<code>reduce</code> 等）只接受箭头函数，且只允许出现在声明了
+    <code>higherOrder</code> 的内置原语参数位。
+  </p>
+  <CodeBlock :code="pipeExample" title="pipe.ts" />
+
+  <h2 id="workspace">工作区结构</h2>
+  <p>本仓库以 npm workspaces 组织：</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>包</th><th>职责</th><th>文档</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="p in packages" :key="p.name">
+          <td><code>{{ p.name }}</code></td>
+          <td>{{ p.desc }}</td>
+          <td><a href="javascript:void(0)" @click="emit('navigate', p.path)">查看</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>没有"关闭安全"的开关：</strong>
+    未在策略中声明的命名空间、函数、属性路径一律拒绝（fail-closed）。
+    想快速试表达式，直接去
+    <a href="javascript:void(0)" @click="emit('navigate', '/playground')">表达式实验台</a>，
+    那里已经配好了一套只读的演示策略与上下文。
+  </div>
+</template>
