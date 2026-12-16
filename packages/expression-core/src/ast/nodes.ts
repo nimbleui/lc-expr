@@ -373,9 +373,9 @@ export interface BinaryNode extends BaseNode {
    * 并且只有它能让某一侧不被求值（A.4 短路，进而影响 steps 计费与依赖记录）。
    */
   operator: '+' | '-' | '*' | '/' | '%' |
-    '===' | '!==' | '==' | '!=' |
-    '<' | '<=' | '>' | '>=' |
-    '&&' | '||' | '??';
+  '===' | '!==' | '==' | '!=' |
+  '<' | '<=' | '>' | '>=' |
+  '&&' | '||' | '??';
   /**
    * 左操作数，childrenOf 的第一项、附录 A.8 里先被求值的一支；它的 span.start 是本节点区间的起点
    * （parseExpression 用 spanFrom(left.span.start) 拼终点，取错起点会让波浪线偏一整枚 Token）。
@@ -839,11 +839,11 @@ export type ChildCarrier = 'node' | 'nodeList' | 'props' | 'parts' | 'nodeOrKey'
 
 export type ChildCarrierOf<K extends NodeKind, F extends keyof NodeOfKind[K]> =
   [NodeOfKind[K][F]] extends [ExpressionNode] ? 'node'
-    : [NodeOfKind[K][F]] extends [readonly ExpressionNode[]] ? 'nodeList'
-    : [NodeOfKind[K][F]] extends [readonly ObjectPropertyNode[]] ? 'props'
-    : [NodeOfKind[K][F]] extends [TemplateNode['parts']] ? 'parts'
-    : [NodeOfKind[K][F]] extends [ExpressionNode | StaticKeyRecord] ? 'nodeOrKey'
-    : 'other';
+  : [NodeOfKind[K][F]] extends [readonly ExpressionNode[]] ? 'nodeList'
+  : [NodeOfKind[K][F]] extends [readonly ObjectPropertyNode[]] ? 'props'
+  : [NodeOfKind[K][F]] extends [TemplateNode['parts']] ? 'parts'
+  : [NodeOfKind[K][F]] extends [ExpressionNode | StaticKeyRecord] ? 'nodeOrKey'
+  : 'other';
 
 /**
  * 节点 → 子节点序列的唯一口径（F-79）：书写序就是子节点序（源码序，与附录 A.8 同源）。
