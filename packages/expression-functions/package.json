@@ -1,0 +1,8 @@
+{
+  "name": "@expression/functions",
+  "version": "0.1.0",
+  "description": "标准函数库：functions.manifest.json 是唯一权威清单（§6.1，T2-REG-01）",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": { "@expression/core": "0.2.0" }
+}
