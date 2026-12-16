@@ -1,0 +1,14 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-test/
+*.tsbuildinfo
+
+# 临时检查目录与工具缓存
+.tscheck/
+.workbuddy-ai/
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db

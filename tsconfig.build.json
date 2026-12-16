@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/expression-core" },
+    { "path": "packages/expression-functions" },
+    { "path": "packages/expression-adapter" },
+    { "path": "packages/expression-worker" },
+    { "path": "packages/expression-editor" },
+    { "path": "packages/expression-server" },
+    { "path": "packages/expression-consistency" },
+    { "path": "packages/expression-testkit" },
+    { "path": "packages/expression-core/tsconfig.test.json" },
+    { "path": "packages/expression-functions/tsconfig.test.json" },
+    { "path": "packages/expression-adapter/tsconfig.test.json" },
+    { "path": "packages/expression-worker/tsconfig.test.json" },
+    { "path": "packages/expression-editor/tsconfig.test.json" },
+    { "path": "packages/expression-server/tsconfig.test.json" },
+    { "path": "packages/expression-consistency/tsconfig.test.json" },
+    { "path": "packages/expression-testkit/tsconfig.test.json" }
+  ]
+}
