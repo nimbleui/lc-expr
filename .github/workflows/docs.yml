@@ -1,0 +1,69 @@
+name: Docs Package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/docs/**'
+      - 'packages/expression-core/src/**'
+      - 'packages/expression-functions/src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'apps/docs/**'
+      - 'packages/expression-core/src/**'
+      - 'packages/expression-functions/src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-docs:
+    name: 构建并打包文档站
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建文档站
+        run: npm run build -w @expression/docs
+
+      - name: 打包文档产物
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./apps/docs/package.json').version")"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          NAME="expression-docs-v${VERSION}-${SHORT_SHA}"
+          echo "ARTIFACT_NAME=${NAME}" >> "$GITHUB_ENV"
+          mkdir -p release
+          (cd apps/docs/dist && zip -qr "../../release/${NAME}.zip" .)
+          ls -lh "release/${NAME}.zip"
+          unzip -l "release/${NAME}.zip" | head -20
+
+      - name: 上传文档压缩包
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: release/*.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -7,6 +7,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
 
 export default defineConfig({
+  // 相对路径产物：解压后可直接本地打开，也可部署到任意子路径
+  base: './',
   plugins: [vue()],
   resolve: {
     alias: {
