@@ -1,0 +1,401 @@
+{
+  "generatedAt": "2026-12-16",
+  "total": 53,
+  "covered": 53,
+  "deferred": [],
+  "note": "WORKER_* 三码已随第二阶段 expression-worker 交付转正（§7.6.1，T2-WORKER-01~09）；DEPENDENCY_CYCLE 由平台侧 register 正向覆盖 + Core 反向断言（F-74）。逐码可达用例映射随 vectors 清单维护（附录 E 要求）。",
+  "rows": [
+    {
+      "code": "LEX_UNEXPECTED_CHARACTER",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "LEX_UNTERMINATED_STRING",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "LEX_INVALID_NUMBER",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "LEX_RESERVED_WORD",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "LEX_INVALID_ESCAPE",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "LEX_TOKEN_LIMIT",
+      "covered": true,
+      "sources": [
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "PARSE_UNEXPECTED_TOKEN",
+      "covered": true,
+      "sources": [
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "PARSE_EXPECTED_TOKEN",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "PARSE_NULLISH_LOGICAL_MIX",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "PARSE_DEPTH_LIMIT",
+      "covered": true,
+      "sources": [
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "PIPE_STAGE_INVALID",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "smoke.test.ts",
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "SEM_UNKNOWN_IDENTIFIER",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "SEM_UNKNOWN_NAMESPACE",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "smoke.test.ts"
+      ]
+    },
+    {
+      "code": "SEM_UNKNOWN_VARIABLE",
+      "covered": true,
+      "sources": [
+        "semantic.test.ts"
+      ]
+    },
+    {
+      "code": "SEM_RESERVED_NAME",
+      "covered": true,
+      "sources": [
+        "semantic.test.ts"
+      ]
+    },
+    {
+      "code": "SEM_AMBIGUOUS_BINDING",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "SEM_IMPRECISE_LITERAL",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "SEM_SOURCE_TOO_LARGE",
+      "covered": true,
+      "sources": [
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "DEPENDENCY_CYCLE",
+      "covered": true,
+      "sources": [
+        "semantic.test.ts",
+        "expression-adapter/test/batch3.test.ts（平台 register 正向 + Core 反向）"
+      ]
+    },
+    {
+      "code": "UNSPECIFIED_SEMANTICS",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "semantic.test.ts"
+      ]
+    },
+    {
+      "code": "TYPE_MISMATCH",
+      "covered": true,
+      "sources": [
+        "smoke.test.ts",
+        "semantic.test.ts"
+      ]
+    },
+    {
+      "code": "TYPE_OPERATOR_ERROR",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "smoke.test.ts"
+      ]
+    },
+    {
+      "code": "NUMERIC_OVERFLOW",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "DIVISION_BY_ZERO",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "smoke.test.ts",
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "PROFILE_NOT_ALLOWED",
+      "covered": true,
+      "sources": [
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "PROFILE_MISMATCH",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "ARTIFACT_INVALID",
+      "covered": true,
+      "sources": [
+        "smoke.test.ts",
+        "contract.test.ts",
+        "semantic.test.ts"
+      ]
+    },
+    {
+      "code": "VERSION_MISMATCH",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "UNKNOWN_FUNCTION",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "FUNCTION_VERSION_MISMATCH",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "INVALID_ARGUMENT",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "REGISTRY_INVALID",
+      "covered": true,
+      "sources": [
+        "contract.test.ts",
+        "async.test.ts",
+        "semantic.test.ts",
+        "registry.test.ts"
+      ]
+    },
+    {
+      "code": "LAMBDA_NOT_ALLOWED",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "LAMBDA_ARITY_MISMATCH",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "LAMBDA_INVOCATION_LIMIT",
+      "covered": true,
+      "sources": [
+        "semantic.test.ts"
+      ]
+    },
+    {
+      "code": "PATTERN_DENIED",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "PATTERN_TOO_COMPLEX",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "ASYNC_NOT_ALLOWED",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "async.test.ts"
+      ]
+    },
+    {
+      "code": "ASYNC_BUDGET_EXCEEDED",
+      "covered": true,
+      "sources": [
+        "async.test.ts"
+      ]
+    },
+    {
+      "code": "UNSAFE_PROPERTY",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json",
+        "smoke.test.ts",
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "INVALID_EXPRESSION_VALUE",
+      "covered": true,
+      "sources": [
+        "semantics.vectors.json"
+      ]
+    },
+    {
+      "code": "ACCESS_DENIED",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "CONTEXT_INVALID",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "CONTEXT_UNSTABLE",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    },
+    {
+      "code": "CONTEXT_TOO_LARGE",
+      "covered": true,
+      "sources": [
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "EXECUTION_LIMIT",
+      "covered": true,
+      "sources": [
+        "smoke.test.ts",
+        "contract.test.ts",
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "TIMEOUT",
+      "covered": true,
+      "sources": [
+        "async.test.ts"
+      ]
+    },
+    {
+      "code": "CANCELLED",
+      "covered": true,
+      "sources": [
+        "contract.test.ts",
+        "async.test.ts"
+      ]
+    },
+    {
+      "code": "WORKER_PROTOCOL_MISMATCH",
+      "covered": true,
+      "sources": [
+        "expression-worker/test/worker.test.ts"
+      ]
+    },
+    {
+      "code": "WORKER_UNAVAILABLE",
+      "covered": true,
+      "sources": [
+        "expression-worker/test/worker.test.ts"
+      ]
+    },
+    {
+      "code": "WORKER_RESULT_TOO_LARGE",
+      "covered": true,
+      "sources": [
+        "expression-worker/test/worker.test.ts"
+      ]
+    },
+    {
+      "code": "RUNTIME_ERROR",
+      "covered": true,
+      "sources": [
+        "boundary.test.ts"
+      ]
+    },
+    {
+      "code": "ENGINE_DISPOSED",
+      "covered": true,
+      "sources": [
+        "contract.test.ts"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@expression/testkit",
+  "version": "0.1.0",
+  "description": "一致性测试：golden vectors（附录 A 逐行 × 附录 E 逐码）、断言工具；仅 dev/test 依赖（§15）",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": {
+    "@expression/core": "0.2.0",
+    "@expression/functions": "0.1.0"
+  }
+}

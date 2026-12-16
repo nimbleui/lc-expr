@@ -1,0 +1,2040 @@
+{
+  "description": "附录 A 逐行 golden vectors（运行期通道）。判定基准是附录 A 真值表，不是宿主 JS。expect.valueUndefined 表示期望值为 undefined（JSON 无法表达）。data 注入 page 命名空间。",
+  "vectors": [
+    {
+      "id": "A1-true",
+      "source": "!page.v",
+      "data": {
+        "v": true
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A1-false",
+      "source": "!page.v",
+      "data": {
+        "v": false
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-null",
+      "source": "!page.v",
+      "data": {
+        "v": null
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-undefined",
+      "source": "!page.v",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-zero",
+      "source": "!page.v",
+      "data": {
+        "v": 0
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-negzero",
+      "source": "!page.v",
+      "data": {
+        "v": 0
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-nonzero",
+      "source": "!page.v",
+      "data": {
+        "v": -1
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A1-half",
+      "source": "!page.v",
+      "data": {
+        "v": 0.5
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A1-empty-str",
+      "source": "!page.v",
+      "data": {
+        "v": ""
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-str-false",
+      "source": "!page.v",
+      "data": {
+        "v": "false"
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A1-str-zero",
+      "source": "!page.v",
+      "data": {
+        "v": "0"
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A1-empty-arr",
+      "source": "!page.v",
+      "data": {
+        "v": []
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-arr",
+      "source": "!page.v",
+      "data": {
+        "v": [
+          1
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A1-empty-obj",
+      "source": "!page.v",
+      "data": {
+        "v": {}
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A1-obj",
+      "source": "!page.v",
+      "data": {
+        "v": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-strict-cross",
+      "source": "1 === '1'",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-loose-cross",
+      "source": "1 == '1'",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-null-undefined-loose",
+      "source": "null == undefined",
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A2-null-undefined-strict",
+      "source": "null === undefined",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-arr-ref",
+      "source": "page.a == page.b",
+      "data": {
+        "a": [],
+        "b": []
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-obj-ref",
+      "source": "page.a == page.b",
+      "data": {
+        "a": {},
+        "b": {}
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-arr-str",
+      "source": "page.a == '1,2'",
+      "data": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-bool-num",
+      "source": "true == 1",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A2-neq",
+      "source": "1 != '1'",
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A2-strict-neq",
+      "source": "null !== undefined",
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A3-add",
+      "source": "1 + 2",
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "A3-concat",
+      "source": "'a' + 'b'",
+      "expect": {
+        "ok": true,
+        "value": "ab"
+      }
+    },
+    {
+      "id": "A3-str-num",
+      "source": "'a' + 1",
+      "expect": {
+        "compileError": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A3-num-str",
+      "source": "1 + 'a'",
+      "expect": {
+        "compileError": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A3-num-bool",
+      "source": "1 - true",
+      "expect": {
+        "compileError": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A3-obj-mul",
+      "source": "page.o * 2",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A3-str-sub",
+      "source": "'abc' - 100",
+      "expect": {
+        "compileError": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A3-div-zero-const",
+      "source": "1 / 0",
+      "expect": {
+        "compileError": "DIVISION_BY_ZERO"
+      }
+    },
+    {
+      "id": "A3-zero-div-zero",
+      "source": "0 / 0",
+      "expect": {
+        "compileError": "DIVISION_BY_ZERO"
+      }
+    },
+    {
+      "id": "A3-div-zero-runtime",
+      "source": "page.x / page.z",
+      "data": {
+        "x": 1,
+        "z": 0
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "DIVISION_BY_ZERO",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "A3-overflow-const",
+      "source": "1e308 * 10",
+      "expect": {
+        "compileError": "NUMERIC_OVERFLOW"
+      }
+    },
+    {
+      "id": "A3-overflow-runtime",
+      "source": "page.big * 10",
+      "data": {
+        "big": 1e+308
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "NUMERIC_OVERFLOW",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "A3-mod-sign",
+      "source": "-7 % 3",
+      "expect": {
+        "ok": true,
+        "value": -1
+      }
+    },
+    {
+      "id": "A3-float",
+      "source": "0.1 + 0.2 == 0.3",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A3-float-value",
+      "source": "0.1 + 0.2",
+      "expect": {
+        "ok": true,
+        "value": 0.30000000000000004
+      }
+    },
+    {
+      "id": "A3-negzero-out",
+      "source": "0 * -1",
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "A3-imprecise",
+      "source": "9007199254740992 + 0",
+      "expect": {
+        "ok": true,
+        "value": 9007199254740992,
+        "warning": "SEM_IMPRECISE_LITERAL"
+      }
+    },
+    {
+      "id": "A3-chain-cmp",
+      "source": "1 < 2 < 3",
+      "expect": {
+        "compileError": "UNSPECIFIED_SEMANTICS",
+        "params": {
+          "route": "arithmetic",
+          "basis": "static"
+        }
+      }
+    },
+    {
+      "id": "A4-and-short",
+      "source": "page.f && page.t",
+      "data": {
+        "f": false,
+        "t": true
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A4-and-operand",
+      "source": "0 && 5",
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "A4-and-right",
+      "source": "3 && 5",
+      "expect": {
+        "ok": true,
+        "value": 5
+      }
+    },
+    {
+      "id": "A4-or-first",
+      "source": "0 || 'x'",
+      "expect": {
+        "ok": true,
+        "value": "x"
+      }
+    },
+    {
+      "id": "A4-or-operand",
+      "source": "'a' || 'b'",
+      "expect": {
+        "ok": true,
+        "value": "a"
+      }
+    },
+    {
+      "id": "A4-nullish-empty",
+      "source": "'' ?? 'd'",
+      "expect": {
+        "ok": true,
+        "value": ""
+      }
+    },
+    {
+      "id": "A4-nullish-zero",
+      "source": "0 ?? 'd'",
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "A4-nullish-false",
+      "source": "false ?? 'd'",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A4-nullish-null",
+      "source": "null ?? 'd'",
+      "expect": {
+        "ok": true,
+        "value": "d"
+      }
+    },
+    {
+      "id": "A4-nullish-undefined",
+      "source": "page.missing ?? 'd'",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "value": "d"
+      }
+    },
+    {
+      "id": "A4-not",
+      "source": "!page.v",
+      "data": {
+        "v": "false"
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A4-mix",
+      "source": "1 ?? 2 || 3",
+      "expect": {
+        "compileError": "PARSE_NULLISH_LOGICAL_MIX"
+      }
+    },
+    {
+      "id": "A4-mix-paren",
+      "source": "1 ?? (2 || 3)",
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "A5-optional-missing",
+      "source": "page.missing?.x",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "A5-optional-null",
+      "source": "page.n?.a?.b",
+      "data": {
+        "n": null
+      },
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "A5-optional-present",
+      "source": "page.u?.name",
+      "data": {
+        "u": {
+          "name": "T"
+        }
+      },
+      "expect": {
+        "ok": true,
+        "value": "T"
+      }
+    },
+    {
+      "id": "A5-optional-null-literal",
+      "source": "({a:null}).a?.b",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "A5-optional-missing-literal",
+      "source": "({}).x?.y",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "A5-optional-null-plain-tail",
+      "source": "page.n?.a.b",
+      "data": {
+        "n": null
+      },
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "A5-optional-computed-nullish",
+      "source": "page.m?.[0]",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "A5-nonoptional-null-literal",
+      "source": "({a:null}).a.b",
+      "data": {},
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSPECIFIED_SEMANTICS",
+        "errorPhase": "execute",
+        "errorDetails": {
+          "route": "access",
+          "leftType": "null",
+          "rightType": "none",
+          "construct": "Member",
+          "basis": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "A5-optional-local-lambda",
+      "source": "([null, {age: 20}] |> filter(r => r?.age))",
+      "data": {},
+      "expect": {
+"ok": true,
+        "value": [
+          {
+            "age": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "A5-nonoptional-local-lambda",
+      "source": "([null, {age: 20}] |> filter(r => r.age))",
+      "data": {},
+      "expect": {
+"ok": false,
+        "errorCode": "UNSPECIFIED_SEMANTICS",
+        "errorPhase": "execute",
+        "errorDetails": {
+          "route": "access",
+          "leftType": "null",
+          "rightType": "none",
+          "construct": "Member",
+          "basis": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "A5-optional-nonnullish-local",
+      "source": "([1, 2] |> map(n => n?.x))",
+      "data": {},
+      "expect": {
+"ok": false,
+        "errorCode": "UNSPECIFIED_SEMANTICS",
+        "errorPhase": "execute",
+        "errorDetails": {
+          "route": "access",
+          "leftType": "number",
+          "rightType": "none",
+          "construct": "Member",
+          "basis": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "A5-index-oob",
+      "source": "page.list[10]",
+      "data": {
+        "list": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "A5-index-str",
+      "source": "page.list['a']",
+      "data": {
+        "list": [
+          1
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A5-index-float",
+      "source": "page.list[1.5]",
+      "data": {
+        "list": [
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A5-index-neg",
+      "source": "page.list[-1]",
+      "data": {
+        "list": [
+          1
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A5-length",
+      "source": "page.list.length",
+      "data": {
+        "list": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "A5-member-on-number",
+      "source": "page.n.foo",
+      "data": {
+        "n": 1
+      },
+      "expect": {
+        "ok": true,
+        "valueUndefined": true
+      },
+      "note": "§5.4.1 步骤3：Schema 不封闭时 missing→undefined（渐进式类型口径）"
+    },
+    {
+      "id": "A7-tpl-null",
+      "source": "`${null}`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": ""
+      }
+    },
+    {
+      "id": "A7-tpl-undefined",
+      "source": "`${page.missing}`",
+      "profile": "template",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "value": ""
+      }
+    },
+    {
+      "id": "A7-tpl-bool",
+      "source": "`${true}`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "true"
+      }
+    },
+    {
+      "id": "A7-tpl-num",
+      "source": "`${123}`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "123"
+      }
+    },
+    {
+      "id": "A7-tpl-exp",
+      "source": "`${1e21}`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "1e+21"
+      }
+    },
+    {
+      "id": "A7-tpl-small",
+      "source": "`${0.000001}`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "0.000001"
+      }
+    },
+    {
+      "id": "A7-tpl-smaller",
+      "source": "`${0.0000001}`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "1e-7"
+      }
+    },
+    {
+      "id": "A7-tpl-str",
+      "source": "`${'s'}`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "s"
+      }
+    },
+    {
+      "id": "A7-tpl-array",
+      "source": "`${page.a}`",
+      "profile": "template",
+      "data": {
+        "a": [
+          1
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "INVALID_EXPRESSION_VALUE"
+      }
+    },
+    {
+      "id": "A7-tpl-object",
+      "source": "`${page.o}`",
+      "profile": "template",
+      "data": {
+        "o": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "INVALID_EXPRESSION_VALUE"
+      }
+    },
+    {
+      "id": "A7-toString-null",
+      "source": "toString(null)",
+      "expect": {
+        "ok": true,
+        "value": ""
+      }
+    },
+    {
+      "id": "A7-toString-bool",
+      "source": "toString(false)",
+      "expect": {
+        "ok": true,
+        "value": "false"
+      }
+    },
+    {
+      "id": "A7-toString-num",
+      "source": "toString(1e21)",
+      "expect": {
+        "ok": true,
+        "value": "1e+21"
+      }
+    },
+    {
+      "id": "A7-toString-str",
+      "source": "toString('s')",
+      "expect": {
+        "ok": true,
+        "value": "s"
+      }
+    },
+    {
+      "id": "A7-toNumber-trim",
+      "source": "toNumber(' 42 ')",
+      "expect": {
+        "ok": true,
+        "value": 42
+      }
+    },
+    {
+      "id": "A7-toNumber-bad",
+      "source": "toNumber('abc')",
+      "expect": {
+        "ok": false,
+        "errorCode": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A7-toNumber-null",
+      "source": "toNumber(null)",
+      "expect": {
+        "ok": false,
+        "errorCode": "TYPE_OPERATOR_ERROR"
+      }
+    },
+    {
+      "id": "A7-toNumber-num",
+      "source": "toNumber(3.5)",
+      "expect": {
+        "ok": true,
+        "value": 3.5
+      }
+    },
+    {
+      "id": "A7-isEmpty-null",
+      "source": "isEmpty(null)",
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A7-isEmpty-undefined",
+      "source": "isEmpty(page.missing)",
+      "data": {},
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A7-isEmpty-zero",
+      "source": "isEmpty(0)",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "A7-isEmpty-str",
+      "source": "isEmpty('')",
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A7-isEmpty-arr",
+      "source": "isEmpty(page.a)",
+      "data": {
+        "a": []
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A7-isEmpty-obj",
+      "source": "isEmpty(page.o)",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A7-isEmpty-bool",
+      "source": "isEmpty(false)",
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "ERR-lex-char",
+      "source": "1 @ 2",
+      "expect": {
+        "compileError": "LEX_UNEXPECTED_CHARACTER"
+      }
+    },
+    {
+      "id": "ERR-lex-unterminated",
+      "source": "'abc",
+      "expect": {
+        "compileError": "LEX_UNTERMINATED_STRING"
+      }
+    },
+    {
+      "id": "ERR-lex-number",
+      "source": "0x10",
+      "expect": {
+        "compileError": "LEX_INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "ERR-lex-number-octal",
+      "source": "0123",
+      "expect": {
+        "compileError": "LEX_INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "ERR-lex-number-bigint",
+      "source": "1n",
+      "expect": {
+        "compileError": "LEX_INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "ERR-lex-number-sep",
+      "source": "1_000",
+      "expect": {
+        "compileError": "LEX_INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "ERR-lex-number-inf",
+      "source": "1e999",
+      "expect": {
+        "compileError": "LEX_INVALID_NUMBER"
+      }
+    },
+    {
+      "id": "ERR-lex-reserved",
+      "source": "this",
+      "expect": {
+        "compileError": "LEX_RESERVED_WORD"
+      }
+    },
+    {
+      "id": "ERR-lex-escape",
+      "source": "'\\q'",
+      "expect": {
+        "compileError": "LEX_INVALID_ESCAPE"
+      }
+    },
+    {
+      "id": "ERR-lex-escape-u",
+      "source": "'\\u{41}'",
+      "expect": {
+        "compileError": "LEX_INVALID_ESCAPE"
+      }
+    },
+    {
+      "id": "ERR-lex-escape-x",
+      "source": "'\\x41'",
+      "expect": {
+        "compileError": "LEX_INVALID_ESCAPE"
+      }
+    },
+    {
+      "id": "ERR-parse-unexpected",
+      "source": "1 +",
+      "expect": {
+        "compileError": "PARSE_EXPECTED_TOKEN"
+      }
+    },
+    {
+      "id": "ERR-parse-expected",
+      "source": "(1",
+      "expect": {
+        "compileError": "PARSE_EXPECTED_TOKEN"
+      }
+    },
+    {
+      "id": "ERR-pipe-literal",
+      "source": "1 |> 2",
+      "expect": {
+        "compileError": "PIPE_STAGE_INVALID"
+      }
+    },
+    {
+      "id": "ERR-pipe-binary",
+      "source": "1 |> f + 1",
+      "expect": {
+        "compileError": "PIPE_STAGE_INVALID"
+      }
+    },
+    {
+      "id": "ERR-pipe-member",
+      "source": "page.rows |> obj.method(x)",
+      "expect": {
+        "compileError": "PIPE_STAGE_INVALID"
+      }
+    },
+    {
+      "id": "ERR-sem-unknown-ident",
+      "source": "users",
+      "expect": {
+        "compileError": "SEM_UNKNOWN_IDENTIFIER",
+        "params": {
+          "hint": "not-a-namespace"
+        }
+      }
+    },
+    {
+      "id": "ERR-sem-unknown-ns",
+      "source": "flow.status",
+      "expect": {
+        "compileError": "SEM_UNKNOWN_NAMESPACE"
+      }
+    },
+    {
+      "id": "ERR-sem-ns-as-value",
+      "source": "page",
+      "expect": {
+        "compileError": "SEM_UNKNOWN_IDENTIFIER",
+        "params": {
+          "hint": "namespace-as-value"
+        }
+      }
+    },
+    {
+      "id": "ERR-sem-fn-as-value",
+      "source": "map",
+      "expect": {
+        "compileError": "SEM_UNKNOWN_IDENTIFIER",
+        "params": {
+          "hint": "function-not-a-value"
+        }
+      }
+    },
+    {
+      "id": "ERR-sem-unknown-fn",
+      "source": "nope(1)",
+      "expect": {
+        "compileError": "UNKNOWN_FUNCTION"
+      }
+    },
+    {
+      "id": "ERR-sem-namespaced-fn",
+      "source": "utils.formatDate(1)",
+      "expect": {
+        "compileError": "UNKNOWN_FUNCTION",
+        "params": {
+          "hint": "function-not-namespaced"
+        }
+      }
+    },
+    {
+      "id": "ERR-sem-ns-not-callable",
+      "source": "page.getUser()",
+      "expect": {
+        "compileError": "UNKNOWN_FUNCTION",
+        "params": {
+          "hint": "namespace-not-callable"
+        }
+      }
+    },
+    {
+      "id": "ERR-sem-shadow",
+      "source": "page.rows |> map(page => page)",
+      "expect": {
+        "compileError": "SEM_AMBIGUOUS_BINDING"
+      }
+    },
+    {
+      "id": "ERR-lambda-position",
+      "source": "isEmpty(x => x)",
+      "expect": {
+        "compileError": "LAMBDA_NOT_ALLOWED"
+      }
+    },
+    {
+      "id": "ERR-lambda-arity",
+      "source": "map(page.rows, (a, b) => a)",
+      "data": {
+        "rows": []
+      },
+      "expect": {
+        "compileError": "LAMBDA_ARITY_MISMATCH"
+      }
+    },
+    {
+      "id": "ERR-async-sync",
+      "source": "await 1",
+      "expect": {
+        "compileError": "ASYNC_NOT_ALLOWED"
+      }
+    },
+    {
+      "id": "ERR-proto-static",
+      "source": "{ __proto__: 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      }
+    },
+    {
+      "id": "ERR-proto-member",
+      "source": "page.o.__proto__",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      }
+    },
+    {
+      "id": "ERR-proto-computed-runtime",
+      "source": "{ ['__pro' + 'to__']: 1 }",
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "ERR-spec-compare-strings",
+      "source": "page.a < page.b",
+      "data": {
+        "a": "x",
+        "b": "y"
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSPECIFIED_SEMANTICS",
+        "errorDetails": {
+          "route": "arithmetic",
+          "basis": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "ERR-spec-null-compare",
+      "source": "null < 1",
+      "expect": {
+        "compileError": "UNSPECIFIED_SEMANTICS",
+        "params": {
+          "route": "arithmetic",
+          "basis": "static"
+        }
+      }
+    },
+    {
+      "id": "ERR-arg-count",
+      "source": "trim()",
+      "expect": {
+        "ok": false,
+        "errorCode": "INVALID_ARGUMENT",
+        "errorPhase": "function"
+      }
+    },
+    {
+      "id": "ERR-arg-type",
+      "source": "trim(1)",
+      "expect": {
+        "ok": false,
+        "errorCode": "INVALID_ARGUMENT",
+        "errorPhase": "function"
+      }
+    },
+    {
+      "id": "WARN-arg-type",
+      "source": "trim(1)",
+      "expect": {
+        "ok": false,
+        "errorCode": "INVALID_ARGUMENT",
+        "errorPhase": "function",
+        "warning": "TYPE_MISMATCH"
+      }
+    },
+    {
+      "id": "WARN-arg-unknown",
+      "source": "trim(page.x)",
+      "data": {
+        "x": 1
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "INVALID_ARGUMENT",
+        "errorPhase": "function",
+        "noWarning": "TYPE_MISMATCH"
+      }
+    },
+    {
+      "id": "WARN-eq-disjoint",
+      "source": "1 == 'a'",
+      "expect": {
+        "ok": true,
+        "value": false,
+        "warning": "TYPE_MISMATCH"
+      }
+    },
+    {
+      "id": "WARN-eq-unknown",
+      "source": "page.x == 1",
+      "data": {
+        "x": "a"
+      },
+      "expect": {
+        "ok": true,
+        "value": false,
+        "noWarning": "TYPE_MISMATCH"
+      }
+    },
+    {
+      "id": "ERR-runtime-div-zero",
+      "source": "page.x / 0",
+      "data": {
+        "x": 1
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "DIVISION_BY_ZERO"
+      }
+    },
+    {
+      "id": "PREC-unary-mul",
+      "source": "-2 * 3",
+      "expect": {
+        "ok": true,
+        "value": -6
+      }
+    },
+    {
+      "id": "PREC-add-mul",
+      "source": "1 + 2 * 3",
+      "expect": {
+        "ok": true,
+        "value": 7
+      }
+    },
+    {
+      "id": "PREC-cmp-add",
+      "source": "1 + 2 < 4",
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "PREC-ternary",
+      "source": "true ? 1 : 2",
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "PREC-ternary-right",
+      "source": "false ? 1 : true ? 2 : 3",
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "PREC-pipe-low",
+      "source": "1 + 1 |> toString",
+      "expect": {
+        "ok": true,
+        "value": "2"
+      }
+    },
+    {
+      "id": "PREC-cond-pipe",
+      "source": "true ? 1 : 2 |> toString",
+      "expect": {
+        "ok": true,
+        "value": "1"
+      }
+    },
+    {
+      "id": "PIPE-zero-arg",
+      "source": "2 |> toString",
+      "expect": {
+        "ok": true,
+        "value": "2"
+      }
+    },
+    {
+      "id": "PIPE-multi",
+      "source": "2 |> toString |> trim",
+      "expect": {
+        "ok": true,
+        "value": "2"
+      }
+    },
+    {
+      "id": "PIPE-args",
+      "source": "'a,b' |> split(',') |> join('-')",
+      "expect": {
+        "ok": true,
+        "value": "a-b"
+      }
+    },
+    {
+      "id": "PIPE-paren-input",
+      "source": "(1 |> toString) |> trim",
+      "expect": {
+        "ok": true,
+        "value": "1"
+      }
+    },
+    {
+      "id": "TPL-nested",
+      "source": "`a${`b${1}`}c`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "ab1c"
+      }
+    },
+    {
+      "id": "TPL-newline",
+      "source": "`a\nb`",
+      "profile": "template",
+      "expect": {
+        "ok": true,
+        "value": "a\nb"
+      }
+    },
+    {
+      "id": "STR-escape",
+      "source": "'a\\nb'",
+      "expect": {
+        "ok": true,
+        "value": "a\nb"
+      }
+    },
+    {
+      "id": "STR-unicode",
+      "source": "'\\u0041'",
+      "expect": {
+        "ok": true,
+        "value": "A"
+      }
+    },
+    {
+      "id": "COMMENT-line",
+      "source": "1 + // c\n2",
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "COMMENT-block",
+      "source": "1 /* c */ + 2",
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "OBJ-computed",
+      "source": "{ [page.k]: 1 }",
+      "data": {
+        "k": "x"
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "OBJ-literal",
+      "source": "{ a: 1, 'b': 2 }",
+      "expect": {
+        "ok": true,
+        "value": {
+          "a": 1,
+          "b": 2
+        }
+      }
+    },
+    {
+      "id": "ARR-literal",
+      "source": "[1, 2, 3]",
+      "expect": {
+        "ok": true,
+        "value": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "FN-replace-literal",
+      "source": "replace('a*b', '*', '-')",
+      "expect": {
+        "ok": true,
+        "value": "a-b"
+      }
+    },
+    {
+      "id": "FN-replace-all",
+      "source": "replace('aaa', 'a', 'b', true)",
+      "expect": {
+        "ok": true,
+        "value": "bbb"
+      }
+    },
+    {
+      "id": "FN-split-empty",
+      "source": "split('ab', '')",
+      "expect": {
+        "ok": true,
+        "value": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "FN-substring",
+      "source": "substring('hello', 1, 3)",
+      "expect": {
+        "ok": true,
+        "value": "el"
+      }
+    },
+    {
+      "id": "FN-startsWith",
+      "source": "startsWith('abc', 'ab')",
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "FN-get-default",
+      "source": "get(page.o, 'missing', 'd')",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "ok": true,
+        "value": "d"
+      }
+    },
+    {
+      "id": "FN-pick",
+      "source": "pick(page.o, ['a'])",
+      "data": {
+        "o": {
+          "a": 1,
+          "b": 2
+        }
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "FN-omit",
+      "source": "omit(page.o, ['a'])",
+      "data": {
+        "o": {
+          "a": 1,
+          "b": 2
+        }
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "b": 2
+        }
+      }
+    },
+    {
+      "id": "FN-jsonStringify",
+      "source": "jsonStringify(page.o)",
+      "data": {
+        "o": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "ok": true,
+        "value": "{\"a\":1}"
+      }
+    },
+    {
+      "id": "FN-round",
+      "source": "round(1.2345, 2)",
+      "expect": {
+        "ok": true,
+        "value": 1.23
+      }
+    },
+    {
+      "id": "FN-pow",
+      "source": "pow(2, 10)",
+      "expect": {
+        "ok": true,
+        "value": 1024
+      }
+    },
+    {
+      "id": "FN-formatNumber",
+      "source": "formatNumber(1.5, 2)",
+      "expect": {
+        "ok": true,
+        "value": "1.50"
+      }
+    },
+    {
+      "id": "FN-sum",
+      "source": "sum([1, 2, 3])",
+      "expect": {
+        "ok": true,
+        "value": 6
+      }
+    },
+    {
+      "id": "FN-avg",
+      "source": "avg([2, 4])",
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "FN-deepEquals",
+      "source": "deepEquals(page.a, page.b)",
+      "data": {
+        "a": {
+          "x": [
+            1,
+            2
+          ]
+        },
+        "b": {
+          "x": [
+            1,
+            2
+          ]
+        }
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "FN-equals-ref",
+      "source": "equals(page.a, page.b)",
+      "data": {
+        "a": {},
+        "b": {}
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "FN-find",
+      "source": "find(page.rows, r => r.age >= 18)",
+      "data": {
+        "rows": [
+          {
+            "age": 1
+          },
+          {
+            "age": 20
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "age": 20
+        }
+      }
+    },
+    {
+      "id": "FN-findIndex",
+      "source": "findIndex(page.rows, r => r.age >= 18)",
+      "data": {
+        "rows": [
+          {
+            "age": 1
+          },
+          {
+            "age": 20
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "FN-every",
+      "source": "every(page.rows, r => r.age >= 18)",
+      "data": {
+        "rows": [
+          {
+            "age": 1
+          },
+          {
+            "age": 20
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": false
+      }
+    },
+    {
+      "id": "FN-some",
+      "source": "some(page.rows, r => r.age >= 18)",
+      "data": {
+        "rows": [
+          {
+            "age": 1
+          },
+          {
+            "age": 20
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": true
+      }
+    },
+    {
+      "id": "A5-member-on-number-literal",
+      "source": "{ a: 1 }.a.foo",
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSPECIFIED_SEMANTICS",
+        "errorDetails": {
+          "route": "access",
+          "basis": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "ERR-proto-ctor-static",
+      "source": "{ constructor: 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "§7.2.3 规则 1/3：constructor 是生产端危险键，静态键在编译期即拒（T2-PROTO-01）"
+    },
+    {
+      "id": "ERR-proto-prototype-static",
+      "source": "{ prototype: 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "冻结集合三名之一，与 __proto__ 同走一个判定入口"
+    },
+    {
+      "id": "ERR-proto-ctor-string-key",
+      "source": "{ 'constructor': 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "字符串字面量键与标识符键同判：静态键不因写法不同而分叉（§4.2.4 解码后再判定）"
+    },
+    {
+      "id": "ERR-proto-ctor-member",
+      "source": "page.o.constructor",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "静态成员访问走 Compiler 腿，编译期拒绝而非留到执行期"
+    },
+    {
+      "id": "ERR-proto-prototype-member",
+      "source": "page.o.prototype",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      }
+    },
+    {
+      "id": "ERR-proto-ctor-upper",
+      "source": "{ CONSTRUCTOR: 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "§7.2.3 规则 2 大小写腿：判定入口折叠后同一结果"
+    },
+    {
+      "id": "ERR-proto-ctor-mixedcase",
+      "source": "{ CoNsTrUcToR: 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      }
+    },
+    {
+      "id": "ERR-proto-prototype-upper",
+      "source": "{ PROTOTYPE: 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      }
+    },
+    {
+      "id": "ERR-proto-ctor-cyrillic",
+      "source": "{ 'cоnstructor': 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "同形字腿（西里尔 о U+043E）：CONFUSABLES 折叠表覆盖的三个危险键之一"
+    },
+    {
+      "id": "ERR-proto-prototype-zerowidth-escape",
+      "source": "{ '__pro\\u200bto__': 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "零宽字符腿：转义在词法层解码（§4.2.4），归一化再剥 U+200B，判定不放过插入式变形"
+    },
+    {
+      "id": "ERR-proto-ctor-unicode-escape",
+      "source": "{ '\\u0063onstructor': 1 }",
+      "expect": {
+        "compileError": "UNSAFE_PROPERTY"
+      },
+      "note": "U 转义绕过尝试：解码后与原文同判（§7.2.3 规则 2）"
+    },
+    {
+      "id": "ERR-proto-ctor-computed-concat",
+      "source": "{ ['constr' + 'uctor']: 1 }",
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      },
+      "note": "运行期通道：计算键的键值只有求值后才可知，必须走 Interpreter 腿报 phase='execute'"
+    },
+    {
+      "id": "ERR-proto-prototype-computed-concat",
+      "source": "{ ['pro' + 'totype']: 1 }",
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "ERR-proto-ctor-computed-member",
+      "source": "page.o['constructor']",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      },
+      "note": "计算成员访问（与静态 page.o.constructor 的编译期拒绝分属两条通道）"
+    },
+    {
+      "id": "ERR-proto-prototype-computed-member",
+      "source": "page.o['prototype']",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "ERR-proto-ctor-from-data-key",
+      "source": "page.o[page.k]",
+      "data": {
+        "o": {},
+        "k": "constructor"
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      },
+      "note": "键名来自上下文数据（攻击者可控），是 §7.2.2 项 5 的主要绕过面"
+    },
+    {
+      "id": "ERR-proto-prototype-from-data-key",
+      "source": "page.o[page.k]",
+      "data": {
+        "o": {},
+        "k": "prototype"
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "ERR-proto-ctor-template-key",
+      "source": "{ [`constr${''}uctor`]: 1 }",
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      },
+      "note": "模板拼接键：§7.2.3 首段点名的三种生产端形态之一"
+    },
+    {
+      "id": "ERR-proto-ctor-object-computed-from-data",
+      "source": "{ [page.k]: 1 }",
+      "data": {
+        "k": "constructor"
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "ERR-proto-ctor-get-fn",
+      "source": "get(page.o, 'constructor')",
+      "data": {
+        "o": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      },
+      "note": "对象函数不是豁免通道：get/has 的键名同样过 SafeObjectAccessor"
+    },
+    {
+      "id": "ERR-proto-ctor-has-fn",
+      "source": "has(page.o, 'constructor')",
+      "data": {
+        "o": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "ok": false,
+        "errorCode": "UNSAFE_PROPERTY",
+        "errorPhase": "execute"
+      }
+    },
+    {
+      "id": "OK-proto-benign-ctor-prefix",
+      "source": "{ constructorX: 1 }",
+      "expect": {
+        "ok": true,
+        "value": {
+          "constructorX": 1
+        }
+      },
+      "note": "正对照：黑名单若被放宽成前缀匹配，本条即红（变异「整表误伤」的锚点）"
+    },
+    {
+      "id": "OK-proto-benign-prototype-suffix",
+      "source": "{ prototypeX: 1 }",
+      "expect": {
+        "ok": true,
+        "value": {
+          "prototypeX": 1
+        }
+      }
+    },
+    {
+      "id": "OK-proto-benign-tostring-key",
+      "source": "{ toString: 1 }",
+      "expect": {
+        "ok": true,
+        "value": {
+          "toString": 1
+        }
+      },
+      "note": "toString/hasOwnProperty 不在冻结集合内：§7.2.3 只禁三名，扩表属契约变更"
+    },
+    {
+      "id": "OK-proto-benign-hasown-key",
+      "source": "{ hasOwnProperty: 1 }",
+      "expect": {
+        "ok": true,
+        "value": {
+          "hasOwnProperty": 1
+        }
+      }
+    },
+    {
+      "id": "OK-proto-benign-dunder-member",
+      "source": "page.o.__proto",
+      "data": {
+        "o": {}
+      },
+      "expect": {
+        "valueUndefined": true
+      },
+      "note": "`__proto`（无尾双下划线）不是危险键，误判会让业务键名大面积不可读"
+    },
+    {
+      "id": "OK-proto-benign-get-nearmiss",
+      "source": "get(page.o, 'constructorX')",
+      "data": {
+        "o": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "valueUndefined": true
+      }
+    },
+    {
+      "id": "OK-proto-benign-computed-from-data",
+      "source": "{ [page.k]: 1 }",
+      "data": {
+        "k": "toString"
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "toString": 1
+        }
+      }
+    },
+    {
+      "id": "ERR-ast-depth-limit",
+      "source": "page.o.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a",
+      "profile": "transform",
+      "expect": {
+        "compileError": "ARTIFACT_INVALID",
+        "params": { "field": "ast" }
+      }
+    }
+  ]
+}
