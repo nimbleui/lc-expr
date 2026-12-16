@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "test",
+    "outDir": "dist-test",
+    "types": ["node"]
+  },
+  "include": ["test"],
+  "references": [
+    { "path": "./tsconfig.json" },
+    { "path": "../expression-core" },
+    { "path": "../expression-functions" },
+    { "path": "../expression-server" }
+  ]
+}
