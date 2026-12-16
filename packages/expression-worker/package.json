@@ -1,0 +1,8 @@
+{
+  "name": "@expression/worker",
+  "version": "0.1.0",
+  "description": "隔离计算（§7.6.1）：v1 消息信封、版本握手、入站复校、字节上限、RPC 代理",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": { "@expression/core": "0.2.0", "@expression/functions": "0.1.0" }
+}
