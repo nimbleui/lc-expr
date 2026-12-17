@@ -12,7 +12,7 @@ import type { HighlightKind, HighlightToken } from '../types';
 import { collectComments, rangeFromOffsets, rangeFromSpan } from './source';
 
 /** 标点集合（运算符之外的分隔符）；其余 punct Token 一律归 operator。 */
-const PUNCTUATION = new Set(['.', '?.', '(', ')', '[', ']', '{', '}', ',', ':']);
+const PUNCTUATION = new Set(['.', '?.', '(', ')', '[', ']', '{', '}', ',', ':', ';']);
 
 /** 字面量关键字（与 Core 的 LITERAL_KEYWORDS 同集；这里只做展示分类，不参与语法判定）。 */
 const LITERAL_KEYWORDS = new Set(['true', 'false', 'null', 'undefined']);
@@ -42,6 +42,10 @@ export function highlightSource(
     const prev = i > 0 ? tokens[i - 1] : undefined;
     const next = i + 1 < tokens.length ? tokens[i + 1] : undefined;
     if (prev && prev.kind === 'punct' && (prev.raw === '.' || prev.raw === '?.')) return 'property';
+    // 上下文关键字（1.3.0）：let/while/try/catch 仅在对应语法位置显示为 keyword
+    if (raw === 'let' && next && next.kind === 'ident') return 'keyword';
+    if ((raw === 'while' || raw === 'catch') && next && next.kind === 'punct' && next.raw === '(') return 'keyword';
+    if (raw === 'try' && next && next.kind === 'punct' && next.raw === '{') return 'keyword';
     if (next && next.kind === 'punct' && next.raw === '(') return 'function';
     if (prev && prev.kind === 'punct' && prev.raw === '|>') return 'function';
     if (nsSet.has(raw)) return 'namespace';

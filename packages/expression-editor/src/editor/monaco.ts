@@ -150,7 +150,10 @@ export const HIGHLIGHT_TOKEN_NAME: Readonly<Record<HighlightKind, string>> = {
  */
 export function createMonarchGrammar(): MonarchGrammar {
   const literals = ['true', 'false', 'null', 'undefined'];
-  const keywords = [...RESERVED_WORDS].filter((w) => !literals.includes(w));
+  // 1.3.0：上下文关键字 let/while/try/catch 不在 Core 保留字表内（标识符位仍合法），
+  // 但 Monarch 无上下文分析能力，统一按 keyword 着色以覆盖常见写法
+  const contextual = ['let', 'while', 'try', 'catch'];
+  const keywords = [...RESERVED_WORDS, ...contextual].filter((w) => !literals.includes(w));
   return {
     defaultToken: '',
     tokenPostfix: '.expr',

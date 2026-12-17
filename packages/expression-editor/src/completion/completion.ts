@@ -163,5 +163,15 @@ export function completeAt(source: string, offset: number, model: EditorModel): 
   if ('const'.startsWith(word.prefix)) {
     items.push(makeItem('const', 'keyword', 'const', '局部常量声明：const name = value; body', range));
   }
+  const contextualKeywords: ReadonlyArray<[string, string]> = [
+    ['let', '可变绑定声明：let name = value; body'],
+    ['while', '循环：while (condition) { ... }'],
+    ['try', '异常捕获：try { ... } catch (e) { ... }'],
+    ['return', '块返回值：return expr（必须是块的最后一条语句）'],
+    ['throw', '抛出异常：throw expr'],
+  ];
+  for (const [label, doc] of contextualKeywords) {
+    if (label.startsWith(word.prefix)) items.push(makeItem(label, 'keyword', label, doc, range));
+  }
   return { items: finalize(items, model), range, context: 'general' };
 }

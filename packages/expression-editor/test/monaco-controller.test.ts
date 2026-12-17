@@ -88,7 +88,7 @@ test('Monaco 补全 provider：位置换算、suggestion 映射与替换区间',
   assert.equal(amount!.detail, 'number');
   assert.deepEqual(amount!.range, { startLineNumber: 1, startColumn: 6, endLineNumber: 1, endColumn: 6 });
   const partial = p.provideCompletionItems(makeModel('tr'), { lineNumber: 1, column: 3 });
-  assert.deepEqual(partial.suggestions.map((s) => s.label), ['trim', 'true']);
+  assert.deepEqual(partial.suggestions.map((s) => s.label), ['trim', 'try', 'true']);
   const trim = partial.suggestions[0];
   assert.equal(trim.kind, 1);
   assert.equal(trim.detail, 'trim(value: string): string');

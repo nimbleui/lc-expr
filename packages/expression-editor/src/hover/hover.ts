@@ -26,8 +26,8 @@ const OPERATOR_DOCS: Readonly<Record<string, string>> = {
   '!=': '宽松不等：`==` 的否定。',
   '?.': '可选链：左侧为 null/undefined 时整条链折叠为 undefined。',
   '=>': 'lambda 箭头：`x => x + 1`；既可作为高阶函数 lambda 形参位的回调，也可作为值绑定（如 `const f = x => x + 1; f(2)`）。',
-  '=': 'const 声明的赋值号：`const name = value; body`（value 内绑定不可见，故不能自引用）。',
-  ';': 'const 声明表达式里分隔绑定与续体的标点：`const name = value; body`。',
+  '=': '赋值号：`const|let name = value` 的声明赋值，或对 `let` 绑定的重赋值（`x = x + 1`，目标只允许简单标识符）。',
+  ';': '语句分隔标点：分隔声明与续体（`const name = value; body`）、块内语句（`{ let x = 1; x = x + 1; return x }`）或顶层语句序列。',
   '!': '逻辑非：按真值规则（A.1）取反。',
   '?': '条件运算符：`条件 ? 真值分支 : 假值分支`。',
 };
@@ -151,9 +151,36 @@ export function hoverAt(source: string, offset: number, model: EditorModel): Hov
       const doc = '局部常量声明：`const name = value; body`，value 只求值一次，body 内以只读绑定引用；值可以是函数值（`const f = x => x + 1; f(2)`）。';
       return { range, kind: 'keyword', title: 'const', signature: 'const', description: doc, markdown: `\`const\`\n\n${doc}` };
     }
+    if (tok.raw === 'return') {
+      const doc = '块语句的返回值：`{ ...; return expr }`，必须是块的最后一条语句；try/catch 两个块同样要求 return 或 throw 收尾。';
+      return { range, kind: 'keyword', title: 'return', signature: 'return', description: doc, markdown: `\`return\`\n\n${doc}` };
+    }
+    if (tok.raw === 'throw') {
+      const doc = '抛出表达式级异常：`throw expr`，由最近的 `try { ... } catch (e) { ... }` 捕获；未捕获时运行期报 RUNTIME_ERROR。';
+      return { range, kind: 'keyword', title: 'throw', signature: 'throw', description: doc, markdown: `\`throw\`\n\n${doc}` };
+    }
     return null;
   }
   if (tok.kind !== 'ident') return null;
+  const nextTok = idx + 1 < tokens.length ? tokens[idx + 1] : undefined;
+  const prevTok = idx > 0 ? tokens[idx - 1] : undefined;
+  // 上下文关键字（1.3.0）：let/while/try/catch 不在保留字表内，仅在对应语法位置提示关键字说明
+  if (tok.raw === 'let' && nextTok && nextTok.kind === 'ident') {
+    const doc = '可变绑定声明：`let name = value; body`，绑定可在后续语句中被重赋值（`x = x + 1`）；与 const 一样声明为表达式，body 为续体。';
+    return { range, kind: 'keyword', title: 'let', signature: 'let', description: doc, markdown: `\`let\`\n\n${doc}` };
+  }
+  if (tok.raw === 'while' && nextTok && nextTok.kind === 'punct' && nextTok.raw === '(') {
+    const doc = '循环：`while (condition) { ... }`，每轮按真值规则判定条件，循环体不要求 return；受步数/超时预算约束，结果恒为 undefined。';
+    return { range, kind: 'keyword', title: 'while', signature: 'while', description: doc, markdown: `\`while\`\n\n${doc}` };
+  }
+  if (tok.raw === 'try' && nextTok && nextTok.kind === 'punct' && nextTok.raw === '{') {
+    const doc = '异常捕获：`try { ... } catch (e) { ... }`，只捕获表达式级 `throw`，引擎自身的拒绝（越权、预算超限等）不可被捕获。';
+    return { range, kind: 'keyword', title: 'try', signature: 'try', description: doc, markdown: `\`try\`\n\n${doc}` };
+  }
+  if (tok.raw === 'catch' && nextTok && nextTok.kind === 'punct' && nextTok.raw === '(') {
+    const doc = '异常捕获子句：`catch (e) { ... }`，e 绑定被抛出的值（不可变局部绑定，类型 unknown），块需以 return/throw 收尾。';
+    return { range, kind: 'keyword', title: 'catch', signature: 'catch', description: doc, markdown: `\`catch\`\n\n${doc}` };
+  }
 
   // 成员链回溯：ident (.|?.) ident ... 直到当前 Token
   let startIdx = idx;
@@ -195,8 +222,8 @@ export function hoverAt(source: string, offset: number, model: EditorModel): Hov
   const def = model.functionOf(name);
   if (def) return functionHover(def, range);
   if (model.namespaces.includes(name)) return namespaceHover(name, model, range);
-  const next = idx + 1 < tokens.length ? tokens[idx + 1] : undefined;
-  const prev = idx > 0 ? tokens[idx - 1] : undefined;
+  const next = nextTok;
+  const prev = prevTok;
   if ((next && next.kind === 'punct' && next.raw === '(') || (prev && prev.kind === 'punct' && prev.raw === '|>')) {
     return {
       range, kind: 'function', title: name, signature: `${name}(…): unknown`, type: 'unknown',

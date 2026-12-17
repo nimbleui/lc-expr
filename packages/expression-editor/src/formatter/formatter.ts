@@ -17,7 +17,7 @@ type FmtItem =
   | { type: 'line-comment'; raw: string }
   | { type: 'block-comment'; raw: string };
 
-/** 两侧需要留空格的二元运算符（含管道、箭头与 const 声明赋值号）。 */
+/** 两侧需要留空格的二元运算符（含管道、箭头与赋值号 `=`）。 */
 const BINARY_OPERATORS = new Set([
   '+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=', '&&', '||', '??', '=>', '|>', '=',
 ]);
@@ -70,6 +70,8 @@ function spaceBefore(
   if (c === ')' || c === ']' || c === ',' || c === ';') return false;
   if (c === '}') return p !== '{';
   if (c === '(') {
+    // 上下文关键字 while / catch 与条件之间留空格（`while (i < 5)`、`catch (e)`）
+    if (p === 'while' || p === 'catch') return true;
     if (prev.kind === 'ident' || p === ')' || p === ']' || p === '(' || p === '[' || p === '!' || prevUnary) return false;
     return true;
   }

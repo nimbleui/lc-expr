@@ -37,6 +37,12 @@ export function summarizeNode(node: ExpressionNode): string {
     case 'Conditional': return 'Conditional ?:';
     case 'ArrowFunction': return `Arrow (${node.params.join(', ')}) =>`;
     case 'Let': return `Let ${node.name} = …; …`;
+    case 'Var': return `Var ${node.name} = …; …`;
+    case 'Assign': return `Assign ${node.name} = …`;
+    case 'Seq': return 'Seq ;';
+    case 'While': return 'While (…) {…}';
+    case 'Try': return `Try {…} Catch ${node.catchName}`;
+    case 'Throw': return 'Throw …';
     case 'Template': return `Template (${node.parts.length} 段)`;
     case 'Pipe': return `Pipe (${node.stages.length} 阶段)`;
     case 'Await': return 'Await';

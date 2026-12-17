@@ -27,11 +27,11 @@ test('一般补全：命名空间 + 函数 + 字面量，命名空间排在前�
   assert.equal(list.range.endOffset, 0);
 });
 
-test('前缀过滤与替换区间：tr → trim / true，pa → page', () => {
+test('前缀过滤与替换区间：tr → trim / try / true，pa → page', () => {
   const { editor } = makeWorkspace();
   const tr = editor.complete('tr', 2);
   assert.equal(tr.context, 'general');
-  assert.deepEqual(tr.items.map((i) => i.label), ['trim', 'true']);
+  assert.deepEqual(tr.items.map((i) => i.label), ['trim', 'try', 'true']);
   assert.equal(tr.range.startOffset, 0);
   assert.equal(tr.range.endOffset, 2);
   const pa = editor.complete('pa', 2);
