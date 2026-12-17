@@ -1,6 +1,6 @@
 {
   "name": "@expression/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "表达式引擎核心：解析、编译、执行、安全（纯 TypeScript，不依赖 Vue/DOM/网络库，§15）",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
