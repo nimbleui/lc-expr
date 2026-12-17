@@ -17,15 +17,15 @@ type FmtItem =
   | { type: 'line-comment'; raw: string }
   | { type: 'block-comment'; raw: string };
 
-/** 两侧需要留空格的二元运算符（含管道与箭头）。 */
+/** 两侧需要留空格的二元运算符（含管道、箭头与 const 声明赋值号）。 */
 const BINARY_OPERATORS = new Set([
-  '+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=', '&&', '||', '??', '=>', '|>',
+  '+', '-', '*', '/', '%', '===', '!==', '==', '!=', '<', '<=', '>', '>=', '&&', '||', '??', '=>', '|>', '=',
 ]);
 
 /** 出现在这些 Token 之后的 `+`/`-` 是一元符号（期待操作数的位置）。 */
 const UNARY_TRIGGER = new Set([
   '(', '[', '{', ',', ':', '?', '=>', '|>', '!', '+', '-', '*', '/', '%',
-  '===', '!==', '==', '!=', '<', '<=', '>', '>=', '&&', '||', '??',
+  '===', '!==', '==', '!=', '<', '<=', '>', '>=', '&&', '||', '??', '=', ';',
 ]);
 
 function isUnaryPosition(lastTok: FmtItem | null): boolean {
@@ -67,7 +67,7 @@ function spaceBefore(
   if (prev.type !== 'token') return true; // 块注释按原子操作数处理
   const p = prev.raw;
   const c = curr.type === 'token' ? curr.raw : '';
-  if (c === ')' || c === ']' || c === ',') return false;
+  if (c === ')' || c === ']' || c === ',' || c === ';') return false;
   if (c === '}') return p !== '{';
   if (c === '(') {
     if (prev.kind === 'ident' || p === ')' || p === ']' || p === '(' || p === '[' || p === '!' || prevUnary) return false;

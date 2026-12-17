@@ -36,6 +36,7 @@ export function summarizeNode(node: ExpressionNode): string {
     case 'Binary': return `Binary ${node.operator}`;
     case 'Conditional': return 'Conditional ?:';
     case 'ArrowFunction': return `Arrow (${node.params.join(', ')}) =>`;
+    case 'Let': return `Let ${node.name} = …; …`;
     case 'Template': return `Template (${node.parts.length} 段)`;
     case 'Pipe': return `Pipe (${node.stages.length} 阶段)`;
     case 'Await': return 'Await';

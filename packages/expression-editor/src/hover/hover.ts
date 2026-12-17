@@ -25,7 +25,9 @@ const OPERATOR_DOCS: Readonly<Record<string, string>> = {
   '==': '宽松相等：标量严格相等，且 null ≈ undefined。',
   '!=': '宽松不等：`==` 的否定。',
   '?.': '可选链：左侧为 null/undefined 时整条链折叠为 undefined。',
-  '=>': 'lambda 箭头：`x => x + 1`；仅可出现在高阶函数的 lambda 形参位。',
+  '=>': 'lambda 箭头：`x => x + 1`；既可作为高阶函数 lambda 形参位的回调，也可作为值绑定（如 `const f = x => x + 1; f(2)`）。',
+  '=': 'const 声明的赋值号：`const name = value; body`（value 内绑定不可见，故不能自引用）。',
+  ';': 'const 声明表达式里分隔绑定与续体的标点：`const name = value; body`。',
   '!': '逻辑非：按真值规则（A.1）取反。',
   '?': '条件运算符：`条件 ? 真值分支 : 假值分支`。',
 };
@@ -144,6 +146,10 @@ export function hoverAt(source: string, offset: number, model: EditorModel): Hov
     if (tok.raw === 'await') {
       const doc = '受控异步读取前缀（仅 async-read 档可用，§10.1）。';
       return { range, kind: 'keyword', title: 'await', signature: 'await', description: doc, markdown: `\`await\`\n\n${doc}` };
+    }
+    if (tok.raw === 'const') {
+      const doc = '局部常量声明：`const name = value; body`，value 只求值一次，body 内以只读绑定引用；值可以是函数值（`const f = x => x + 1; f(2)`）。';
+      return { range, kind: 'keyword', title: 'const', signature: 'const', description: doc, markdown: `\`const\`\n\n${doc}` };
     }
     return null;
   }

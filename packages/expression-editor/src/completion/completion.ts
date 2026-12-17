@@ -160,5 +160,8 @@ export function completeAt(source: string, offset: number, model: EditorModel): 
   if (model.profile === 'async-read' && 'await'.startsWith(word.prefix)) {
     items.push(makeItem('await', 'keyword', 'await', '受控异步读取前缀（仅 async-read 档可用）', range));
   }
+  if ('const'.startsWith(word.prefix)) {
+    items.push(makeItem('const', 'keyword', 'const', '局部常量声明：const name = value; body', range));
+  }
   return { items: finalize(items, model), range, context: 'general' };
 }
