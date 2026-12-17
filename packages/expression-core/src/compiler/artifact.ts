@@ -17,11 +17,17 @@ import type { DependencyDescriptor } from '../dependency/tracker';
  * （§14.1：同一包版本内三项实现版本不得各自漂移）。
  * CORE_API_VERSION 1.1.0（第三阶段批 2）：BudgetConsumer 增 markCacheHit 方法 + cache/ 键构造器
  * 新导出——新增可选项 = Minor（§14.1）；ExecutionStats 九项字段集不变。
+ * 1.2.0（DSL 函数值 + const 声明）：语法面新增 `const name = value; body` 与 `=` / `;` 标点，
+ * AST 新增第 14 种节点 `Let`；编译结论变化——值位置的箭头函数由 `LAMBDA_NOT_ALLOWED` 改为
+ * 函数值类型推导（注册函数实参位的箭头仍报该码）——按 §14.1 取 Minor 升 compilerVersion；
+ * 运行期新增 Let 求值、闭包句柄与闭包调用通道，新写法可得出结果（旧写法结果不变）⇒
+ * runtimeVersion 按 §14.1「任一表达式的结果可能变化」升位 1.1.0；公共类型面新增导出
+ * `LetNode` 与 `NodeKind` 成员 ⇒ coreApiVersion 1.2.0；包发布版本聚合升位 coreVersion 0.3.0。
  */
-export const COMPILER_VERSION = '1.1.0';
-export const RUNTIME_VERSION = '1.0.0';
-export const CORE_API_VERSION = '1.1.0';
-export const CORE_VERSION = '0.2.0';
+export const COMPILER_VERSION = '1.2.0';
+export const RUNTIME_VERSION = '1.1.0';
+export const CORE_API_VERSION = '1.2.0';
+export const CORE_VERSION = '0.3.0';
 
 export type PurityReasonCode = 'function' | 'async' | 'dynamic-path' | 'lambda' | 'unversioned-scope' | 'profile-async';
 

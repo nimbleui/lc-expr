@@ -6,7 +6,7 @@
 import type { NodeId, SourceSpan } from '../types';
 
 /**
- * 全部 13 种节点的公共底座（§4.4 契约块）。一个对象只有同时带上 kind + id + span 三件套才算 AST
+ * 全部 14 种节点的公共底座（§4.4 契约块）。一个对象只有同时带上 kind + id + span 三件套才算 AST
  * 节点，这是 §4.4.3「计数单位」把 ObjectPropertyNode、Template 的 Text/Expression 包装、StaticKey
  * 三类结构记录排除在 maxAstNodes 与深度之外的判据来源。
  * 三字段由 Parser 的每个构造点同时写入（parser.ts 各 kind 的字面量构造），加载期由 parseNode 的
@@ -16,7 +16,7 @@ import type { NodeId, SourceSpan } from '../types';
  */
 export interface BaseNode {
   /**
-   * 节点类别的判别式，取值域即 NodeKind 的 13 种白名单。§4.4.2 第 ② 项只判它是否在表内、
+   * 节点类别的判别式，取值域即 NodeKind 的 14 种白名单。§4.4.2 第 ② 项只判它是否在表内、
    * 完全不判字段（「kind 合法但形状非法」正是 F-77 补第 ① 项的动机）；表外 kind 与把 StaticKey
    * 当 kind 传入都按 §4.4.3「拒绝行为」拒为 ARTIFACT_INVALID，不做忽略未知节点的宽容处理。
    * 运行期有四个以它选分支的站点必须同步：childrenOf、analyzer 的 walk、interpreter 的 evalNode、
@@ -56,6 +56,7 @@ export type ExpressionNode =
   | BinaryNode
   | ConditionalNode
   | ArrowFunctionNode
+  | LetNode
   | TemplateNode
   | PipeNode
   | AwaitNode;
@@ -399,7 +400,7 @@ export interface BinaryNode extends BaseNode {
  */
 export interface ConditionalNode extends BaseNode {
   /**
-   * 判别式收窄为 'Conditional'。它是 13 种里唯一登记三个 'node' 载体的 kind，
+   * 判别式收窄为 'Conditional'。它是 14 种里唯一登记三个 'node' 载体的 kind，
    * 序列表因此写三个 node 而非缩写（§4.4.3 要求逐字段对位，缩写会漏判字段）。
    */
   kind: 'Conditional';
@@ -448,6 +449,40 @@ export interface ArrowFunctionNode extends BaseNode {
    * 「结构全集 ≠ 可观察序列」之一。body 里的 await 与嵌套高阶在 analyzer 阶段即拒（ASYNC_NOT_ALLOWED、
    * LAMBDA_NOT_ALLOWED），运行期从 body 抛出的错误把 span 改写为 body 区间（§6.5 规则 6），
    * trace 的 callback 事件也挂本节点的 id。
+   */
+  body: ExpressionNode;
+}
+
+/**
+ * 声明表达式节点（1.2.0 新增，第十四种 kind）：`const name = value ; body` 的 AST 形态。
+ * 它不是语句、没有独立的作用域块——语言仍是单表达式，声明只是"先绑定、再求值续体"的一种前缀构造：
+ * 源码 `const a = 1; const b = 2; a + b` 解析为 Let(a=1, Let(b=2, a+b))，右结合链。
+ * 值侧（value）在绑定可见之前求值，因此不可自引用：`const f = x => f(x)` 的 f 在 value 里不可见，
+ * analyzer 报 SEM_UNKNOWN_IDENTIFIER——这同时保证了语言没有递归，加上不提供循环，求值必然终止。
+ * body 在扩展后的作用域里求值，绑定只对 body 可见、不泄漏到外层；绑定不可重赋值（语言里没有赋值语法）。
+ * 语义与求值序（value 先于 body，且 value 失败时 body 不求值）见 interpreter 的 evalSemantics 'Let' 分支。
+ */
+export interface LetNode extends BaseNode {
+  /**
+   * 判别式收窄为 'Let'。parser 在关键字 const 处构造；加载期由 parseNode 的 Let 分支按
+   * 形状表 ['kind','id','span','name','value','body'] 精确校验。
+   */
+  kind: 'Let';
+  /**
+   * 绑定名：词法层 NFKC 规范化后的标识符文本（与 ArrowFunctionNode.params 同源）。
+   * 只允许简单标识符——解构、默认值、类型标注不存在；保留字作名在 parser 处即报 LEX_RESERVED_WORD。
+   * 标量字段：登记进形状表（必填），不登记进 NodeChildFields（绑定名不是节点、不计节点也不计深度）。
+   * 与命名空间/函数名同名、或遮蔽外层同名绑定的，analyzer 报 SEM_AMBIGUOUS_BINDING。
+   */
+  name: string;
+  /**
+   * 绑定值表达式，本节点的第一个子节点（求值序在前）。求值结果既进 Env 也进类型层的 paramTypes。
+   * 值可以是任意表达式，包括箭头函数（函数值）与嵌套的 Let。
+   */
+  value: ExpressionNode;
+  /**
+   * 续体表达式，本节点的第二个子节点：在 value 求值、绑定入栈之后求值，其值即整个 Let 的值。
+   * 绑定只在 body 内可见（词法作用域）；body 里的成员访问、调用、模板插值都照常走既有规则。
    */
   body: ExpressionNode;
 }
@@ -518,7 +553,7 @@ export interface TemplateNode extends BaseNode {
 /**
  * 管道阶段的唯一元素形态（F-76）：恒为 Call 且 callee 恒为 Identifier。
  * 零实参阶段也物化为 Call{callee, arguments: []}；输入不写进阶段 arguments（不变量 9）。
- * 刻意不新增 kind：NodeKind 保持 13 种。
+ * 刻意不新增 kind：NodeKind 保持 14 种。
  */
 export type PipeStage = CallNode & {
   /**
@@ -600,12 +635,12 @@ export interface AwaitNode extends BaseNode {
 export type NodeKind =
   | 'Literal' | 'Identifier' | 'Array' | 'Object' | 'Member'
   | 'Call' | 'Unary' | 'Binary' | 'Conditional'
-  | 'ArrowFunction' | 'Template' | 'Pipe' | 'Await';
+  | 'ArrowFunction' | 'Let' | 'Template' | 'Pipe' | 'Await';
 
 export const ALL_NODE_KINDS: readonly NodeKind[] = [
   'Literal', 'Identifier', 'Array', 'Object', 'Member',
   'Call', 'Unary', 'Binary', 'Conditional',
-  'ArrowFunction', 'Template', 'Pipe', 'Await',
+  'ArrowFunction', 'Let', 'Template', 'Pipe', 'Await',
 ];
 
 /**
@@ -617,7 +652,7 @@ export type NodeRequiredFields = {
    * 形状表（§4.4.2 第 ① 项）的 Literal 行：值恰为字面量 'value'，与 LiteralNode 的自有字段集
    * （keyof 减 BaseNode 三件套）双向包含时 ShapeEq 才为 true，任一方多缺一个名字 ArtifactShapeLint
    * 就退化成 never、下面那行断言当场报错（附录 G.4 T2-AST-02 的用例形态）。
-   * 本行是 13 行里唯一「键必须存在而值可以为 undefined」的一条：`undefined` 作为字面量合法，
+   * 本行是 14 行里唯一「键必须存在而值可以为 undefined」的一条：`undefined` 作为字面量合法，
    * 但 JSON.stringify 往返会把值为 undefined 的键整枚抹掉，两种非法与合法形态在产物里长得一样，
    * 所以 §4.4.3 另立 EncodedLiteral 显式编码协议——本静态判据管不到这件事，只有运行时判据能分开。
    * 右侧写成匿名映射而非逐行命名的 interface，是 F-77 的取舍：表要按 NodeKind 展开、逐行命名会把
@@ -645,7 +680,7 @@ export type NodeRequiredFields = {
    */
   readonly Object: 'properties';
   /**
-   * Member 行，13 行里字段最多的一条，四位皆必填且缺一即 ShapeEq.Member 为 false。
+   * Member 行，14 行里字段最多的一条，四位皆必填且缺一即 ShapeEq.Member 为 false。
    * 各自不可省的理由分属三条语义轴：computed 决定 property 落节点还是落 StaticKey 记录（§4.4.3
    * 展开 1 或 0 个），optional 承载 A.5 的可选链短路，二者正交（`a?.[k]` 同真）；object 与 property
    * 则是子节点序列的两项。产物里丢 optional 会让 `a?.b` 与 `a.b` 完全同形、nullish 短路静默失效，
@@ -690,6 +725,12 @@ export type NodeRequiredFields = {
    */
   readonly ArrowFunction: 'params' | 'body';
   /**
+   * Let 行（1.2.0 新增）：`const name = value ; body` 的声明表达式。name 与 ArrowFunction.params 同属
+   * 「必填但非节点」的标量字段——出现在本形状表里（管字段填没填），却刻意不登记进 NodeChildFields
+   * （绑定名不是子节点，不计节点也不计深度）。value 与 body 两条腿都是节点，登记序即求值序。
+   */
+  readonly Let: 'name' | 'value' | 'body';
+  /**
    * Template 行：自有字段只有 parts 一枚，但 parts 的元素是带判别式的结构记录数组，
    * Text 与 Expression 两腿各自的「恰好 kind/value 两键」由 parseNode 的 parts 循环逐条判，
    * 表外第三值直接 invalid(k,'parts')。包装层不计节点也不计深度（§4.4.3 计数单位），
@@ -720,11 +761,11 @@ export type NodeOfKind = {
    * 在 ShapeEq 里就是编译错误，比任何运行期判据都早（ArtifactShapeLint 与 _artifactShapeLint 断言行同批翻红）。
    * value 腿推成 'other'（标量），所以它出现在本表却不出现在 NodeChildFields 的 Literal 行——
    * 三张台账（本表、§4.4.2 第 ① 项形状表、§4.4.3 序列表）互相咬合但不等价，别按一张推断另一张。
-   * 右侧是匿名映射类型而非 13 枚具名 interface：它只为让推导按 K 查表而存在，从不产出可实例化的形状。
+   * 右侧是匿名映射类型而非 14 枚具名 interface：它只为让推导按 K 查表而存在，从不产出可实例化的形状。
    */
   readonly Literal: LiteralNode;
   /**
-   * 本行连同其余 12 行是 'node' 载体能推导的前提：ExpressionNode 是这 13 个接口的联合，
+   * 本行连同其余 13 行是 'node' 载体能推导的前提：ExpressionNode 是这 14 个接口的联合，
    * 于是 `[T] extends [ExpressionNode]` 就是「该字段声明为任一节点接口」的机器判据。
    * name 推成 'other'；Identifier 本身在 §4.4.3 的两处样例里各扮演一个角色——成员链的链根计 1，
    * 管道阶段的 callee 也计 1（每阶段恒计 2 的第二枚），漏登记就会让阶段计数与 input 计数分叉。
@@ -779,6 +820,12 @@ export type NodeOfKind = {
    * body 推成 'node'，是本 kind 唯一的子节点。
    */
   readonly ArrowFunction: ArrowFunctionNode;
+  /**
+   * Let 行（1.2.0 新增）：name 是 string 标量，推成 'other'（不进子节点序列也不计深度）；
+   * value 与 body 各推成 'node'，是本 kind 的两个子节点。缺少本行时 ShapeEq.Let 退化成 never，
+   * ArtifactShapeLint 断言行在 tsc 下当场报错。
+   */
+  readonly Let: LetNode;
   /**
    * parts 的载体判定走第四腿：拿 `TemplateNode['parts']` 这个**类型引用**整体比对，而非按名字识别，
    * 所以给别名换名不影响推导、把内联记录改成结构不兼容的形态才会翻红。包装层不计节点也不计深度。
@@ -907,7 +954,7 @@ export type NodeChildFields = {
    */
   readonly Binary: readonly ['left', 'right'];
   /**
-   * Conditional 行是 13 行里唯一登记三支的一行（'test' + 'consequent' + 'alternate'，三条 'node'）。
+   * Conditional 行是 14 行里唯一登记三支的一行（'test' + 'consequent' + 'alternate'，三条 'node'）。
    * §4.4.3 的序列表因此写三个 node 而不是缩写——逐字段对位，缩写会漏判字段（F-79 的表格纪律）。
    * 未命中支进本表是刻意的「结构全集」口径：它照样计 maxAstNodes、照样过第 ① 项、照样是 NodePath
    * 的一个分支；A.4 与非命中支分流只在求值层生效，两者不矛盾。
@@ -919,6 +966,12 @@ export type NodeChildFields = {
    * body 是 A.8 点名的三处「结构全集不等于可观察序列」之一——定义箭头时不求值，只有回调真正执行它。
    */
   readonly ArrowFunction: readonly ['body'];
+  /**
+   * Let 行（1.2.0 新增）登记 'value' + 'body' 两条 'node' 腿，登记序就是求值序（先求绑定值，
+   * 再在扩展作用域里求续体）。name 是标量绑定名，与 ArrowFunction.params 同理不登记——
+   * 登记它会凭空多出一个不存在的子节点，节点计数与深度同时错。
+   */
+  readonly Let: readonly ['value', 'body'];
   /**
    * Template 行登记 'parts' 一枚，载体 'parts' 的含义是「带判别的记录数组、就地展开」：
    * Expression 腿取 value 展开 1 个、Text 腿展开 0 个，包装层自身既不计节点也不计深度。

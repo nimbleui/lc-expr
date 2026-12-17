@@ -74,6 +74,9 @@ export interface Token {
 export const RESERVED_WORDS: ReadonlySet<string> = new Set([
   'true', 'false', 'null', 'undefined', 'await', 'in', 'this', 'new', 'function',
   'class', 'return', 'throw', 'import', 'export', 'typeof',
+  // 1.2.0 新增：const 声明表达式（const name = value; body）。let 暂不纳入——
+  // 它是可重赋值的起点，而可变绑定会让 purityReasons / estimatedCost 的静态结论失效。
+  'const',
 ]);
 
 /** 字面量关键字（可出现在表达式位置）；其余保留字一律 LEX_RESERVED_WORD。 */
@@ -162,6 +165,9 @@ export interface LexOutput {
 const PUNCTS = [
   '===', '!==', '|>', '?.', '=>', '==', '!=', '<=', '>=', '&&', '||', '??',
   '.', '[', ']', '(', ')', '{', '}', ',', ':', '?', '!', '+', '-', '*', '/', '%', '<', '>',
+  // 1.2.0 新增：'=' 供 const 声明使用（排在 '=>'/'==' 等两字符标点之后，最长匹配不受影响）；
+  // ';' 是声明表达式 const name = value ; body 的分隔符，此前源码里出现 ';' 一律 LEX_UNEXPECTED_CHARACTER。
+  '=', ';',
 ];
 
 /**

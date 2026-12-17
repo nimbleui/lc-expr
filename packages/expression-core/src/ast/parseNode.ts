@@ -315,7 +315,7 @@ export function parseNode(raw: unknown): Result<ExpressionNode> {
    * §4.4.3 末段把「输入含环」明确归到 ARTIFACT_INVALID，同时避免深嵌套下的死循环）；
    * kind 不在 ALL_NODE_KINDS 报 field='kind'（第 ③ 项，含把 StaticKey 当节点传入的拒绝行为条目）；
    * id 非非空字符串报 field='id'、validSpan 不过报 field='span'（第 ① 项公共腿）。
-   * 四条都在进 case 之前执行，所以 13 种 kind 无一例外都要过一遍，白名单外的 kind 不会漏到分派里。
+   * 四条都在进 case 之前执行，所以 14 种 kind 无一例外都要过一遍，白名单外的 kind 不会漏到分派里。
    *
    * seen 用 add 配 finally 里的 delete 组成「当前路径集」而非「已访问集」：只拒真引用环，
    * 合法的不可变共享子树不被误杀（§4.4.1 不变量 7 允许内部复用结构）；经 JSON.parse 进来的输入本就不含环。
@@ -477,6 +477,16 @@ export function parseNode(raw: unknown): Result<ExpressionNode> {
           const body = child('body');
           if (!body.ok) return body;
           return ok({ ...base, kind: 'ArrowFunction', params: [...(x.params as string[])], body: body.value });
+        }
+        case 'Let': {
+          // 形状表 Let 行：name 是必填标量（非空字符串），value 与 body 是两个必填子节点
+          if (!hasExactKeys(x, ['kind', 'id', 'span', 'name', 'value', 'body'])) return err(invalid(k, 'name'));
+          if (typeof x.name !== 'string' || x.name.length === 0) return err(invalid(k, 'name'));
+          const val = child('value');
+          if (!val.ok) return val;
+          const body = child('body');
+          if (!body.ok) return body;
+          return ok({ ...base, kind: 'Let', name: x.name, value: val.value, body: body.value });
         }
         case 'Template': {
           if (!hasExactKeys(x, ['kind', 'id', 'span', 'parts'])) return err(invalid(k, 'parts'));

@@ -210,7 +210,7 @@ function encodePart(p: TemplateNode['parts'][number]): unknown {
  * 键走 encodeKey、属性与模板包装走 encodeProp 与 encodePart）——顺序与键集合的稳定性是 §4.4.3
  * 「AST 规范化序列化参与产物校验」以及附录 G.3 逐节点比对的前提，随手改字段序就等于改指纹输入。
  * 返回对象图而非 JSON 文本：调用方既能直接 stringify 进信封，也能喂给 canonicalSerialize 与 sha256Hex，
- * 避免先转文本再解析回来的无谓往返。返回型是 unknown，因为 13 种 kind 的产出形状互不相同、没有共同接口。
+ * 避免先转文本再解析回来的无谓往返。返回型是 unknown，因为 14 种 kind 的产出形状互不相同、没有共同接口。
  * 刻意不做的三件事：不冻结返回值（产出即丢弃的一次性结构，§4.4.1 不变量 7 的只读约束落在节点树上）、
  * 不检测环或共享子树（含环的节点图会让本函数无限递归，而按不变量 4/5 那种输入根本不该存在）、
  * 不写 default 分支（运行时遇到表外 kind 会隐式返回 undefined，拒判归 §4.4.2 第 ①③ 项）。
@@ -235,6 +235,7 @@ export function serializeAst(node: ExpressionNode): unknown {
     case 'Binary': return { ...base, operator: node.operator, left: serializeAst(node.left), right: serializeAst(node.right) };
     case 'Conditional': return { ...base, test: serializeAst(node.test), consequent: serializeAst(node.consequent), alternate: serializeAst(node.alternate) };
     case 'ArrowFunction': return { ...base, params: [...node.params], body: serializeAst(node.body) };
+    case 'Let': return { ...base, name: node.name, value: serializeAst(node.value), body: serializeAst(node.body) };
     case 'Template': return { ...base, parts: node.parts.map(encodePart) };
     case 'Pipe': return { ...base, input: serializeAst(node.input), stages: node.stages.map(serializeAst) };
     case 'Await': return { ...base, argument: serializeAst(node.argument) };

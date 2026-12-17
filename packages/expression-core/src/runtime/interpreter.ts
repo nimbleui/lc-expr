@@ -110,8 +110,10 @@ interface LambdaBinding {
    * 构成单次调用的回调上界（规则 4 第 ① 道额度，越界报 LAMBDA_INVOCATION_LIMIT 且不静默截断聚合值）。
    * arity / argumentTypes / returns / evaluationOrder 属编译期与注册期判据，不在这条路径上复判——
    * 元数与实参类型由 §4.5.1 产物绑定阶段判完，运行期重复判定只会造成两套口径。
+   * 1.2.0 起可为 null：null 表示这是**函数值**（ArrowFunction 在值位置求值出的闭包），没有高阶契约，
+   * 只能经 Call 节点调用、不能交给 executeHigherOrder（lambdaInvoker.invoke 遇到即拒）。
    */
-  spec: LambdaSpec;
+  spec: LambdaSpec | null;
   /**
    * lambda 所依附集合的出处（§5.4 规则 4 的 provenance，F-60），写入侧是首个实参（集合）那次读取的 Origin。
    * 消费点在逐次回调的参数绑定处：仅当参数位等于 itemParamIndex 且本字段非 null 时，
@@ -237,6 +239,13 @@ function neverAbortedSignal(): AbortSignal {
  */
 function argumentTypeOk(v: ExpressionValue, t: TypeRef): boolean {
   if (t.kind === 'any' || t.kind === 'unknown') return true;
+  // 1.2.0：函数值（闭包句柄）只满足 function 腿；声明面仍被规则 6 挡在值位置之外，
+  // 所以这里实际恒为拒绝（保持"谁声明 function 出现在值位置谁就是契约违规"的口径）。
+  if (typeof v === 'object' && v !== null && brandHandle in v) {
+    if (t.kind === 'function') return true;
+    if (t.kind === 'union') return t.members.some(m => argumentTypeOk(v, m));
+    return false;
+  }
   const tag = valueTag(v);
   switch (t.kind) {
     case 'primitive':
@@ -530,9 +539,9 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
   }
 
   /**
-   * §4.4 十三种 NodeKind 的语义分支表，附录 A 唯一的运行期落地点；
+   * §4.4 十四种 NodeKind 的语义分支表，附录 A 唯一的运行期落地点；
    * 控制点工作全在 evalNode，本函数只回答"这个构造在 A 的真值表下产出什么、按什么序产出"。
-   * switch 覆盖全部 13 种且**没有 default**：新增 kind 时缺分支会因"生成器缺少结尾 return"当场编译失败，
+   * switch 覆盖全部 14 种且**没有 default**：新增 kind 时缺分支会因"生成器缺少结尾 return"当场编译失败，
    * 这是 §4.4.3 "kind 集合双向差集为空"（T2-ORDER-03）在解释器侧的同源约束，不靠评审记忆。
    * 逐分支要点（求值序一律见 A.8）：
    *   Literal——直接给值，数字顺手归一 -0；字面量的除零与溢出在编译期判（ADR-0001 第 3 项：不做 AST 重写）。
@@ -625,7 +634,18 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
         return toTruth(test) ? yield* evalNode(node.consequent, env) : yield* evalNode(node.alternate, env);
       }
       case 'ArrowFunction':
-        throw makeError('LAMBDA_NOT_ALLOWED', 'semantic', 'arrow function outside higher-order parameter position', { span: node.span });
+        // 1.2.0：函数成为一等值——值位置的箭头求值为闭包句柄（spec=null），可被 const 绑定、
+        // 作实参传递、作返回值；lambda 参数位仍由 evalCall 在实参投递时物化成带 spec 的句柄（不经本分支）。
+        return { value: makeLambdaHandle(node, env, null, null, 0, node.id) as unknown as ExpressionValue, origin: null };
+      case 'Let': {
+        // 声明表达式：先求 value（此时绑定尚不可见，不能自引用），再把结果绑定进新作用域层求 body。
+        // origin 随值一起入绑定：`const u = page.user; u.name` 的成员访问会续接 page.user.name 这条
+        // 授权/依赖路径（与 lambda 参数绑定同口径，避免绕开字段级 Capability 判定）。
+        const bound = yield* evalNode(node.value, env);
+        const scope = new Map<string, Binding>();
+        scope.set(node.name, { value: bound.value, origin: bound.origin });
+        return yield* evalNode(node.body, [...env, scope]);
+      }
       case 'Template': {
         let s = '';
         for (const part of node.parts) {
@@ -930,7 +950,7 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
    * @returns 新发放的 LambdaHandle；同一箭头节点被多次投递（嵌套或重复求值）会得到不同句柄，
    *          彼此独立计额，不共享绑定
    */
-  function makeLambdaHandle(arrow: ArrowFunctionNode, env: Env, spec: LambdaSpec, collectionOrigin: Origin | null, itemParamIndex: number, hostNodeId: NodeId): LambdaHandle {
+  function makeLambdaHandle(arrow: ArrowFunctionNode, env: Env, spec: LambdaSpec | null, collectionOrigin: Origin | null, itemParamIndex: number, hostNodeId: NodeId): LambdaHandle {
     const handle: LambdaHandle = { [brandHandle]: 'lambda', nodeId: arrow.id };
     lambdaBindings.set(handle, { node: arrow, env, spec, collectionOrigin, itemParamIndex, hostNodeId });
     return handle;
@@ -976,10 +996,12 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
       }
     ): Result<ExpressionValue> {
       const binding = lambdaBindings.get(handle);
-      if (!binding) {
+      if (!binding || binding.spec === null) {
+        // spec 为 null 的是函数值（闭包）句柄，不是高阶参数位发放的回调句柄，不能交给原语回调
         return err(bindError(makeError('LAMBDA_NOT_ALLOWED', 'function', 'invalid lambda handle'), null));
       }
-      const cap = Math.min(binding.spec.maxInvocations, ctx.limits.maxCallbackInvocations);
+      const spec = binding.spec;
+      const cap = Math.min(spec.maxInvocations, ctx.limits.maxCallbackInvocations);
       if (meta.index >= cap) {
         return err(bindError(makeError('LAMBDA_INVOCATION_LIMIT', 'function', 'lambda invocation cap reached', {
           details: { cap, index: meta.index },
@@ -1009,6 +1031,65 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
       }
     },
   };
+
+  /**
+   * 函数值调用（1.2.0）：被调值是一个闭包句柄（箭头在值位置的求值产物、const 绑定的函数、调用返回的函数）。
+   * 与注册函数调用（evalCall）走不同通道：没有 FunctionDefinition、没有注册表指纹与能力标签、没有
+   * LambdaSpec，只有闭包自己的形参与体（体仍经 evalNode 求值，因此步数、深度、授权、值校验一条不少）。
+   * 校验与执行序：
+   *   ① 取被调值：callee 是 Identifier 时先查 Env（未命中 → 沿用原码 UNKNOWN_FUNCTION，与注册函数缺失同形）；
+   *      其余表达式（箭头字面量、调用结果、条件表达式等）先 evalNode 求值。
+   *   ② 被调值不是闭包句柄 → UNSPECIFIED_SEMANTICS（phase 'execute'，route='call'，basis='dynamic'）。
+   *   ③ 实参按索引升序求值；管道注入的首参直接占第 0 位不重复求值（不变量 9）。
+   *   ④ 元数：实参个数必须等于箭头形参个数，否则 INVALID_ARGUMENT（phase 'function'）；函数值没有默认参数
+   *      与重载，与 LambdaSpec 的 arity 口径一致。
+   *   ⑤ 记账：consumeFunction(1) —— 闭包调用按 1 次函数调用、cost 1 计入预算（与 cost=1 的自定义函数同口径，
+   *      封堵"反复调用函数值绕过 maxFunctionCalls"）；体节点照常经 evalNode 扣步数、查深度、走授权。
+   *   ⑥ 形参绑定：origin 恒 null（闭包实参不是集合元素，不续接 Provider 路径），在新层里求值 body；
+   *      返回值已由 evalNode 的 checkOutput 过值校验，不再做返回类型校验（函数类型无声明面）。
+   * 不发 call 轨迹事件：trace 的 call 臂按契约是"一次注册函数的调用"，函数值调用由 eval 事件覆盖。
+   *
+   * @param node Call 节点（其 id 不在 analysis.resolvedCalls 内）
+   * @param env 调用处作用域栈：闭包句柄自身携带定义时捕获的 env，调用点 env 只用于求 callee 与实参
+   * @param injected 管道上一阶段的产出，null 表示普通调用（管道阶段恒为注册函数，此处为防御性支持）
+   * @returns 闭包体的产出 ReadResult（origin 恒 null）；失败抛出 ExpressionError
+   */
+  function* evalClosureCall(node: CallNode, env: Env, injected: ReadResult | null): Eval {
+    let calleeValue: ExpressionValue;
+    if (node.callee.kind === 'Identifier') {
+      const b = lookup(node.callee.name, env);
+      if (!b) {
+        throw makeError('UNKNOWN_FUNCTION', 'semantic', 'function not registered', { span: node.callee.span, details: { name: node.callee.name } });
+      }
+      calleeValue = b.value;
+    } else {
+      calleeValue = (yield* evalNode(node.callee, env)).value;
+    }
+    if (!isHandle(calleeValue)) {
+      throw makeError('UNSPECIFIED_SEMANTICS', 'execute', 'callee is not a function value', {
+        span: node.callee.span,
+        details: { route: 'call', leftType: valueTag(calleeValue), rightType: 'none', construct: 'Call', basis: 'dynamic' },
+      });
+    }
+    const binding = lambdaBindings.get(calleeValue);
+    if (!binding || binding.spec !== null) {
+      // 句柄不是本次执行发放的闭包（伪造、跨执行复用，或误把回调句柄当值调用）
+      throw makeError('LAMBDA_NOT_ALLOWED', 'semantic', 'invalid function value', { span: node.callee.span });
+    }
+    const argValues: ExpressionValue[] = [];
+    if (injected) argValues.push(injected.value);
+    for (const a of node.arguments) argValues.push((yield* evalNode(a, env)).value);
+    if (argValues.length !== binding.node.params.length) {
+      const span = node.arguments[binding.node.params.length]?.span ?? node.callee.span;
+      throw makeError('INVALID_ARGUMENT', 'function', 'argument count mismatch', {
+        span, details: { expected: binding.node.params.length, actual: argValues.length },
+      });
+    }
+    ctx.budget.consumeFunction(1);
+    const scope = new Map<string, Binding>();
+    binding.node.params.forEach((p, j) => scope.set(p, { value: argValues[j], origin: null }));
+    return yield* evalNode(binding.node.body, [...binding.env, scope]);
+  }
 
   /**
    * 函数调用的完整校验与投递——§7.3 九项校验加 §10.2 规则 8 发起时序，全在这一处收口；
@@ -1064,8 +1145,8 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
     const callT0 = ctx.budget.snapshot().elapsedMs;
     const def = analysis.resolvedCalls.get(node.id);
     if (!def) {
-      const name = node.callee.kind === 'Identifier' ? node.callee.name : '';
-      throw makeError('UNKNOWN_FUNCTION', 'semantic', 'function not registered', { span: node.callee.span, details: { name } });
+      // 1.2.0：非注册函数调用一律走函数值（闭包）通道；被调值不是函数值时由该函数按原口径报错
+      return yield* evalClosureCall(node, env, injected);
     }
     // 项 2：Profile 准入
     if (!def.allowedProfiles.includes(ctx.profile)) {
@@ -1114,12 +1195,23 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
       const isLambdaPos = spec !== undefined && spec.paramIndexes.includes(i);
       const raw = node.arguments[i - (injected ? 1 : 0)];
       if (isLambdaPos) {
-        if (!raw || raw.kind !== 'ArrowFunction' || !spec) {
+        if (!spec) {
           throw makeError('INVALID_ARGUMENT', 'function', 'higher-order position requires a lambda', { span: raw?.span ?? node.span });
         }
         const itemParamIndex = def.name === 'reduce' ? 1 : 0;
-        args.push(makeLambdaHandle(raw, env, spec, collectionOrigin, itemParamIndex, node.id));
-        continue;
+        if (raw && raw.kind === 'ArrowFunction') {
+          args.push(makeLambdaHandle(raw, env, spec, collectionOrigin, itemParamIndex, node.id));
+          continue;
+        }
+        // 1.2.0：lambda 位实参是函数值（const 绑定的闭包、调用返回的函数）——按调用点 spec 重新包装成
+        // 带契约的句柄，沿用同一回调上限与逐元素 origin；闭包自身的 env 原样保留（词法捕获不随调用点变）。
+        const cv = argResults[i].value;
+        const src = isHandle(cv) ? lambdaBindings.get(cv) : undefined;
+        if (src && src.spec === null) {
+          args.push(makeLambdaHandle(src.node, src.env, spec, collectionOrigin, itemParamIndex, node.id));
+          continue;
+        }
+        throw makeError('INVALID_ARGUMENT', 'function', 'higher-order position requires a lambda', { span: raw?.span ?? node.span });
       }
       const v = argResults[i].value;
       // 空值约束：any/unknown 参数接受 null/undefined（A.7 的 toString(null) 等是定义内语义）

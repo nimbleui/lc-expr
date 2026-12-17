@@ -7,7 +7,7 @@
 import type { ExpressionNode } from './nodes';
 
 /**
- * 全文唯一「谁是子节点」口径的运行时实现，即 §4.4.3 末节 13 行「childrenOf 逐 kind 序列」表的转写（F-79）。
+ * 全文唯一「谁是子节点」口径的运行时实现，即 §4.4.3 末节 14 行「childrenOf 逐 kind 序列」表的转写（F-79）。
  *
  * 处在流水线的位置：Parser 产出 AST 之后，计数（countNodes）、深度（astDepth）、逐节点先序（preorder）、
  * 路径定位（nodePathOf）、§13.1 Trace 覆盖集合、§4.5.3 纯度归约、§4.4.2 第 ①④ 项的复校循环全部只经由这里，
@@ -22,7 +22,7 @@ import type { ExpressionNode } from './nodes';
  * 本函数不做任何校验，也不检测环——入参须是已过 §4.4.2 第 ① 项的节点树；新增 kind 而漏补分支时，
  * strict 下的「并非所有代码路径都返回值」与 nodes.ts 的 ChildrenOfLint 断言行会同时翻红。
  *
- * @param node 任一 ExpressionNode（NodeKind 的 13 种之一）；来自 Parser 产物或 parseNode 的加载结果
+ * @param node 任一 ExpressionNode（NodeKind 的 14 种之一）；来自 Parser 产物或 parseNode 的加载结果
  * @returns 子节点数组，每个分支都返回新建数组（Array 走 slice、其余走字面量构造），
  *          调用方增删返回值不会污染 AST，但元素仍是原节点引用（浅层只读）；
  *          Literal 与 Identifier 恒返回空数组，即递归的叶子情形
@@ -58,6 +58,9 @@ export function childrenOf(node: ExpressionNode): ExpressionNode[] {
       return [node.test, node.consequent, node.alternate];
     case 'ArrowFunction':
       return [node.body];
+    case 'Let':
+      // 求值序：先 value 后 body（与附录 A.8 同源）；name 是标量绑定名，不进子节点序列
+      return [node.value, node.body];
     case 'Template': {
       const out: ExpressionNode[] = [];
       for (const part of node.parts) {

@@ -9,6 +9,7 @@ import type { ExecutionLimits } from '../runtime/limits';
 import { numberToString } from '../runtime/numberFormat';
 import { assertSafeKey, isDangerousKey } from '../security/safeKey';
 import { makeError } from '../errors/diagnostic';
+import { brandHandle } from '../functions/types';
 import { utf8ByteLength } from '../security/sha256';
 
 /** 运行时类型标签（UnspecifiedSemanticsDetails 的 dynamic 腿词表，§9.1）。 */
@@ -58,6 +59,10 @@ export function valueTag(v: ExpressionValue): ValueTag {
  *          三选一；恒不为 any / unknown / union / function / promise
  */
 export function tagToType(v: ExpressionValue): TypeRef {
+  // 1.2.0：函数成为一等值——闭包句柄在 Trace 里记成 function 腿（值类型里唯一的函数描述形状）
+  if (typeof v === 'object' && v !== null && brandHandle in v) {
+    return { kind: 'function', params: [], returns: { kind: 'unknown' } };
+  }
   const t = valueTag(v);
   if (t === 'array') return { kind: 'array', element: { kind: 'unknown' } };
   if (t === 'object') return { kind: 'object', properties: {} };
@@ -277,8 +282,12 @@ export function validateValue(
   }
   if (t === 'boolean') return null;
   if (t !== 'object') return { reason: 'forbidden-type', path }; // function/symbol/bigint
-  if (depth > limits.maxDepth) return { reason: 'depth-exceeded', path };
+  // 1.2.0：闭包句柄（函数值）是解释器发放的不透明原子值——不可由 DSL 构造、不含用户数据、
+  // 也不能被解构读取，故整棵子树按原子放行（与标量同档）。伪造带品牌的普通对象能过本函数，
+  // 但调用时查不到 lambdaBindings 记录会落 LAMBDA_NOT_ALLOWED，不构成能力面。
   const obj = v as object;
+  if (brandHandle in obj) return null;
+  if (depth > limits.maxDepth) return { reason: 'depth-exceeded', path };
   if (seen.has(obj)) return { reason: 'circular-reference', path };
   seen.add(obj);
   try {

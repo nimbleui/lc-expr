@@ -315,6 +315,9 @@ export function parse(
         if (!arg) return null;
         return { kind: 'Await', id: nextId(), argument: arg, span: spanFrom(t.span.start) };
       }
+      if (t.raw === 'const') {
+        return parseConst(t);
+      }
       // 其余保留字不得出现在表达式位置（§4.2.2）
       fail('LEX_RESERVED_WORD', 'lex', `reserved word '${t.raw}' cannot be used here`, t.span);
       return null;
@@ -487,6 +490,50 @@ export function parse(
     const start = tokens[open].span.start;
     pos = close + 1; // 跳到 =>
     return parseArrow(paramTokens, start);
+  }
+
+  /**
+   * `const name = value ; body` 声明表达式（1.2.0 新增，第十四种节点 Let）：
+   * 游标停在 keyword `const` 上（尚未消费），本函数消费它到 body 末尾，产出 Let 节点。
+   * 语法只有一条产生式，没有别的分支：
+   *   Let := 'const' ident '=' Expression(6) ';' Expression(6)
+   * 值侧与续体侧都以 minPrec 6 下钻，即"吃到本层为止"：`const a = 1 + 2; a * 3` 的值是 `1 + 2`、
+   * 续体是 `a * 3`；`;` 不是运算符，中缀循环自然在它处停下，因此值侧不会被续体吞掉。
+   * 链式声明右结合：`const a = 1; const b = 2; a + b` 解析为 Let(a=1, Let(b=2, a+b))，
+   * 因为续体侧的前缀分支会再次命中 const。值侧可见的作用域不含刚声明的名字（绑定在 value 求值后才入栈），
+   * 所以自引用（递归）在语义层即不可见；这一点不在本层判——本层只负责形状，名字解析归 analyzer。
+   * 名字只允许简单标识符（与箭头参数同口径）：保留字作名报 LEX_RESERVED_WORD，其余非 ident 报
+   * PARSE_EXPECTED_TOKEN；`=` 与 `;` 缺失同报 PARSE_EXPECTED_TOKEN（区间取实际看到的 Token）。
+   * 深度：值侧与续体侧各自 enter/exit 一次，与箭头体同口径计入 maxDepth，超限报 PARSE_DEPTH_LIMIT。
+   *
+   * @param t 当前 keyword Token（raw 必为 'const'），由 parsePrefix 交出且未消费；span.start 作节点区间起点
+   * @returns Let 节点（name 取词法层 NFKC 规范化值，span 覆盖 const 到续体末尾）；
+   *          名字非法、缺 '=' / ';'、值或续体解析失败、深度越界时返回 null，诊断已由 fail 记录
+   */
+  function parseConst(t: Token): ExpressionNode | null {
+    advance(); // const
+    const nameTok = peek();
+    if (nameTok.kind !== 'ident') {
+      if (nameTok.kind === 'keyword') {
+        fail('LEX_RESERVED_WORD', 'lex', `reserved word '${nameTok.raw}' cannot be a binding name`, nameTok.span);
+      } else {
+        fail('PARSE_EXPECTED_TOKEN', 'parse', 'expected identifier after const', nameTok.span);
+      }
+      return null;
+    }
+    advance();
+    const name = String(nameTok.value ?? nameTok.raw);
+    if (!expectPunct('=')) return null;
+    if (!enter()) return null;
+    const value = parseExpression(6);
+    exit();
+    if (!value) return null;
+    if (!expectPunct(';')) return null;
+    if (!enter()) return null;
+    const body = parseExpression(6);
+    exit();
+    if (!body) return null;
+    return { kind: 'Let', id: nextId(), name, value, body, span: spanFrom(t.span.start) };
   }
 
   /**

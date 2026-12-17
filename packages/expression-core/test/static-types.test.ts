@@ -225,14 +225,14 @@ test('管道形参位偏移：\'a\' |> substring(0, \'b\') 恰一条 warning 钉
   assert.equal(ws[0].params?.index, 2);
 });
 
-test('版本面：compilerVersion=1.1.0（编译结论变化 Minor），runtimeVersion=1.0.0 不动（§14.1）', () => {
-  assert.equal(COMPILER_VERSION, '1.1.0');
-  assert.equal(RUNTIME_VERSION, '1.0.0');
+test('版本面：compilerVersion=1.2.0、runtimeVersion=1.1.0（1.2.0 函数值 + const 语法面，§14.1）', () => {
+  assert.equal(COMPILER_VERSION, '1.2.0');
+  assert.equal(RUNTIME_VERSION, '1.1.0');
   const engine = engineWith(plainScope());
   const c = engine.compile('trim(1)', { profile: 'transform' });
   assert.ok(c.artifact);
   if (c.artifact) {
-    assert.equal(c.artifact.compilerVersion, '1.1.0');
-    assert.equal(c.artifact.runtimeVersion, '1.0.0');
+    assert.equal(c.artifact.compilerVersion, '1.2.0');
+    assert.equal(c.artifact.runtimeVersion, '1.1.0');
   }
 });

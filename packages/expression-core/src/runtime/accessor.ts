@@ -7,6 +7,7 @@ import type { ExpressionValue } from '../types';
 import { makeError } from '../errors/diagnostic';
 import type { ExecutionContext } from './context';
 import type { ExpressionNode } from '../ast/nodes';
+import { brandHandle } from '../functions/types';
 import { assertSafeKey } from '../security/safeKey';
 
 /**
@@ -44,6 +45,13 @@ export function accessorGet(
   node: ExpressionNode,
 ): ExpressionValue {
   assertSafeKey(String(key), { callSite: 'interpreter', ctx, span: node.span });
+  // 1.2.0：函数值（闭包句柄）是不可解构的原子值——不得读它的内部槽（nodeId 等），按留白规则拒绝
+  if (typeof target === 'object' && target !== null && brandHandle in target) {
+    throw makeError('UNSPECIFIED_SEMANTICS', 'execute', 'member access on a function value', {
+      span: node.span,
+      details: { route: 'access', leftType: 'function', rightType: 'none', construct: 'Member', basis: 'dynamic' },
+    });
+  }
   if (Array.isArray(target)) {
     if (typeof key === 'number') {
       if (!Number.isInteger(key) || key < 0) {
@@ -93,6 +101,7 @@ export function accessorGet(
  */
 export function accessorHas(target: ExpressionValue, key: string | number, ctx: ExecutionContext, node: ExpressionNode): boolean {
   assertSafeKey(String(key), { callSite: 'interpreter', ctx, span: node.span });
+  if (typeof target === 'object' && target !== null && brandHandle in target) return false; // 函数值无可见属性
   if (Array.isArray(target)) {
     return typeof key === 'number' && Number.isInteger(key) && key >= 0 && key < target.length;
   }

@@ -474,6 +474,13 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
   const namespacesUsed = new Set<string>();
   const capabilities = new Set<string>();
   const reportedUnknownRoots = new Set<string>();
+  /**
+   * 本次分析由 DSL 箭头字面量构造出的函数类型（1.2.0）。§9.1 规则 6 的编译期拦截仍要拦住
+   * "Schema 里声明的 function 腿流进推断结果"，但函数值本身已是合法值（`const f = x => x` 的推断结果
+   * 就是 function 腿），两者靠这张表区分：表内的 function 腿是语言自己产出的，表外的一律来自宿主 Schema。
+   * 只收对象引用，不进产物、不参与指纹。
+   */
+  const dslFunctionTypes = new Set<TypeRef>();
   const purityHits: {
     /**
      * 触发构造在整棵 AST 的 childrenOf 先序中的下标（由函数开头的 nodePos 表给出），单位是「位次」
@@ -839,6 +846,110 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
     return null;
   }
 
+  /**
+   * 箭头形参的声明面检查（1.2.0 从 walkCall 的 lambda 位提取，供"箭头作为值"与 lambda 位共用）：
+   * §4.2.2 遮蔽规则三条——禁与命名空间同名、禁与任一层已绑定参数同名、禁 caseFold 冲突。
+   * 任一命中报 SEM_AMBIGUOUS_BINDING（span 归箭头节点），不阻断后续遍历。
+   *
+   * @param node 箭头节点，params 为待检形参名序列（已 NFKC 规范化）
+   * @param scopes 箭头外层的作用域栈（不含它自己的形参层）
+   */
+  function checkArrowParams(node: ArrowFunctionNode, scopes: Scope[]): void {
+    const folded = new Set<string>();
+    for (const p of node.params) {
+      if (registered.has(p) || scopes.some(s => s.params.includes(p))) {
+        diag('SEM_AMBIGUOUS_BINDING', 'semantic', 'lambda parameter shadows a namespace or outer binding', node.span, { name: p });
+      }
+      const f = p.normalize('NFKC').toLowerCase();
+      if (folded.has(f)) {
+        diag('SEM_AMBIGUOUS_BINDING', 'semantic', 'lambda parameters collide after case folding', node.span, { name: p });
+      }
+      folded.add(f);
+    }
+  }
+
+  /**
+   * lambda 体的纯度传递（§6.5 规则 8，1.2.0 提取为公共段）：体内命中任何不纯原因 → lambda:<NodePath>。
+   * 先在纯度命中表里找先序位次落在箭头子树内的项，命中才给箭头节点本身补一条 lambda 原因。
+   *
+   * @param node 箭头节点（体内节点须已在 purityHits 里留下位次）
+   */
+  function propagateLambdaPurity(node: ArrowFunctionNode): void {
+    const innerHits = purityHits.filter(h => {
+      const n = preorder(node).find(x => nodePos.get(x.id) === h.pos);
+      return n !== undefined;
+    });
+    if (innerHits.length > 0) {
+      const path = nodePathOf(ast, node);
+      if (path !== null) hitPurity(node, `lambda:${path}` as PurityReason);
+    }
+  }
+
+  /**
+   * 箭头函数出现在值位置时的类型推导（1.2.0 新增，函数成为一等值）：`x => x * 2` 推导为
+   * `{ kind:'function', params:[unknown…], returns: 体类型 }`，并登记进 dslFunctionTypes。
+   * 与 lambda 位（walkCall）的差别只在没有 LambdaSpec 可对账：无声明元数、无声明返回类型、
+   * 形参类型一律 unknown（DSL 不给参数标注类型）；遮蔽检查与纯度传递与 lambda 位共用同一实现。
+   * 体在 inLambda=true 的作用域层里遍历，因此体内 await / async 调用照旧被禁（§6.5 规则 7）。
+   * 返回类型为 union 时保守记 unknown：形参是 unknown，`x + 1` 这类体的 `number|string` 并集是
+   * 「参数不定」的产物而非静态结论；若原样带出，调用点 `f(1) * 2` 会被 walkBinary 当成
+   * 「已知非全 number」而误报 TYPE_OPERATOR_ERROR，违反 §1.3「不确定必须放行给运行期判定」。
+   *
+   * @param node 箭头节点（位于值位置，例如 const 的值、实参、续体、返回位置）
+   * @param scopes 箭头外层作用域栈
+   * @returns 新建的函数类型（已入 dslFunctionTypes，规则 6 的来源判据据此放行）
+   */
+  function walkArrowValue(node: ArrowFunctionNode, scopes: Scope[]): TypeRef {
+    checkArrowParams(node, scopes);
+    const paramTypes = new Map<string, TypeRef>();
+    node.params.forEach(p => paramTypes.set(p, UNKNOWN));
+    const bodyScope: Scope = { params: node.params, paramTypes, inLambda: true };
+    const bodyType = walk(node.body, [...scopes, bodyScope]);
+    propagateLambdaPurity(node);
+    const returns = bodyType.kind === 'union' ? UNKNOWN : bodyType;
+    const t: TypeRef = { kind: 'function', params: node.params.map(() => UNKNOWN), returns };
+    dslFunctionTypes.add(t);
+    return t;
+  }
+
+  /**
+   * 可调用类型归约（1.2.0）：把函数类型、或"全体成员都是函数"的 union 归一成签名；
+   * 其余一律返回 null（不可调用）。调用点用它决定"函数值调用"的返回类型与实参检查。
+   * union 的返回类型取各成员 returns 之并——条件表达式两个分支各返回一种函数时仍可调用。
+   *
+   * @param t 被调值的静态类型
+   * @returns `{ params, returns }`（union 时 params 取首成员，返回类型取并集）；不可调用返回 null
+   */
+  function callableOf(t: TypeRef): { params: TypeRef[]; returns: TypeRef } | null {
+    if (t.kind === 'function') return { params: t.params, returns: t.returns };
+    if (t.kind === 'union' && t.members.length > 0 && t.members.every(m => m.kind === 'function')) {
+      const fns = t.members as Extract<TypeRef, { kind: 'function' }>[];
+      return { params: fns[0].params, returns: unionOf(fns.map(f => f.returns)) };
+    }
+    return null;
+  }
+
+  /**
+   * §9.1 规则 6 在推断结果面的判据（1.2.0 起区分来源）：Schema 声明的 function 腿流进推断结果仍要拦，
+   * 但 DSL 箭头自己产出的函数值（登记在 dslFunctionTypes 里）是合法的值位置类型。
+   * 判据：function 腿若不在 dslFunctionTypes 内即为"外来"；在表内则继续下钻 params/returns，
+   * 把"箭头返回了 Schema 声明的函数"这种嵌套形态也拦住。promise 腿一律仍属非法。
+   *
+   * @param t 推断出的类型子树
+   * @returns true = 含外来 function/promise 腿，调用方按 locus='inferredType' 报 TYPE_MISMATCH
+   */
+  function hasForeignSignatureLeg(t: TypeRef): boolean {
+    if (t.kind === 'function') {
+      if (!dslFunctionTypes.has(t)) return true;
+      return t.params.some(hasForeignSignatureLeg) || hasForeignSignatureLeg(t.returns);
+    }
+    if (t.kind === 'promise') return true;
+    if (t.kind === 'array') return hasForeignSignatureLeg(t.element);
+    if (t.kind === 'union') return t.members.some(hasForeignSignatureLeg);
+    if (t.kind === 'object') return Object.values(t.properties).some(p => hasForeignSignatureLeg(p.type));
+    return false;
+  }
+
   // ---------- 主遍历 ----------
 
   /**
@@ -858,7 +969,7 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
    *  - ArrowFunction 走到这里说明不在合法高阶位（合法位由 walkCall 先吃掉）→ LAMBDA_NOT_ALLOWED；
    *  - Await：记 async 不纯，非 async-read Profile 与 lambda 体内各报一次 ASYNC_NOT_ALLOWED，
    *    类型上剥一层 promise（§10.1）。
-   * 不变量：本函数不抛异常、只累积诊断（§13.2 规则 5）；switch 覆盖 §4.4 的全部 13 种 kind；
+   * 不变量：本函数不抛异常、只累积诊断（§13.2 规则 5）；switch 覆盖 §4.4 的全部 14 种 kind；
    * 拿不到信息时返回 unknown 而非 any——Schema 缺失不放宽为 any（ADR-0001 §2 关于 AC-06）。
    *
    * @param node 当前构造节点；其 id 必须出自 createIdFactory 且在 preorder(ast) 表内，
@@ -1062,15 +1173,24 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
         const b = walk(node.alternate, scopes);
         return unionOf([a, b]);
       }
-      case 'ArrowFunction': {
-        // 走到这里说明不在合法 lambda 参数位（合法位由 walkCall 先行处理）
-        diag('LAMBDA_NOT_ALLOWED', 'semantic', 'arrow function only allowed in higher-order parameter positions', node.span);
-        walk(node.body, scopes);
-        // 推断结果回 unknown 而不是 function 腿：§9.1 规则 6 禁止 function/promise 出现在
-        // 表达式推断结果中（函数不是值）。本路径已报 LAMBDA_NOT_ALLOWED，产物必被拒，
-        // 回 unknown 既守住规则 6，也不影响任何下游判定——合法 lambda 位的签名由 walkCall
-        // 直接取 spec.argumentTypes/returns，从不读本返回值。
-        return UNKNOWN;
+      case 'ArrowFunction':
+        // 1.2.0：函数成为一等值——值位置的箭头推导 function 类型（不再报 LAMBDA_NOT_ALLOWED）。
+        // lambda 参数位仍由 walkCall 先行吃掉（对账 LambdaSpec 的 arity 与返回类型）。
+        return walkArrowValue(node, scopes);
+      case 'Let': {
+        // 声明表达式（1.2.0）：先分析 value（绑定此时尚不可见，故不能自引用），再在扩展作用域里分析 body。
+        // 遮蔽规则与箭头形参同源（§4.2.2）：禁与命名空间同名、禁与任一层已绑定名同名（含 caseFold 冲突）。
+        const valueType = walk(node.value, scopes);
+        const folded = node.name.normalize('NFKC').toLowerCase();
+        const shadows = scopes.some(s => s.params.some(p => p.normalize('NFKC').toLowerCase() === folded));
+        if (registered.has(node.name) || shadows) {
+          diag('SEM_AMBIGUOUS_BINDING', 'semantic', 'const binding shadows a namespace or outer binding', node.span, { name: node.name });
+        }
+        const paramTypes = new Map<string, TypeRef>();
+        paramTypes.set(node.name, valueType);
+        const top = scopes[scopes.length - 1];
+        const bindingScope: Scope = { params: [node.name], paramTypes, inLambda: top.inLambda };
+        return walk(node.body, [...scopes, bindingScope]);
       }
       case 'Template': {
         for (const p of node.parts) {
@@ -1140,11 +1260,25 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
    */
   function walkCall(node: CallNode, scopes: Scope[], isPipeStage = false): TypeRef {
     let def: FunctionDefinition | undefined;
+    /**
+     * 函数值调用（1.2.0）的静态签名；null 表示本次调用不是「调用函数值」路径。
+     * 与 def 互斥：def 走注册函数九项校验链，closure 走闭包调用（无注册元数据，只有推导出的签名）。
+     */
+    let closure: { params: TypeRef[]; returns: TypeRef } | null = null;
     if (node.callee.kind === 'Identifier') {
       const name = node.callee.name;
-      def = fnByName.get(name);
-      if (!def) {
-        diag('UNKNOWN_FUNCTION', 'semantic', 'function not registered', node.callee.span, { name });
+      const local = lookupParam(name, scopes);
+      if (local !== null) {
+        // 局部绑定优先（与运行期 lookup 同序）：const 绑定遮蔽同名内置函数时，调用的是绑定值
+        closure = callableOf(local);
+        if (!closure && local.kind !== 'unknown' && local.kind !== 'any') {
+          diag('TYPE_MISMATCH', 'type', 'value is not callable', node.callee.span);
+        }
+      } else {
+        def = fnByName.get(name);
+        if (!def) {
+          diag('UNKNOWN_FUNCTION', 'semantic', 'function not registered', node.callee.span, { name });
+        }
       }
     } else if (node.callee.kind === 'Member') {
       let root: ExpressionNode = node.callee;
@@ -1152,12 +1286,15 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
       const rootName = root.kind === 'Identifier' ? root.name : '';
       const hint = registered.has(rootName) ? 'namespace-not-callable' : 'function-not-namespaced';
       diag('UNKNOWN_FUNCTION', 'semantic', 'functions are flat names; namespaces carry data only', node.callee.span, { hint });
-    } else if (node.callee.kind === 'ArrowFunction') {
-      diag('LAMBDA_NOT_ALLOWED', 'semantic', 'arrow function only allowed in higher-order parameter positions', node.callee.span);
-      walk(node.callee.body, scopes);
     } else {
-      walk(node.callee, scopes);
-      unspecified('call', node, UNKNOWN, null, 'semantic');
+      // 任意表达式作 callee（1.2.0）：箭头字面量 `(x => x)(1)`、调用结果 `make(1)(2)`、条件表达式等。
+      // 先推导被调值类型：function 腿（含全体成员为函数的 union）即可调用；unknown/any 按渐进式类型
+      // 放行给运行期判定；其余静态可定的类型报 TYPE_MISMATCH（不可调用）。
+      const ct = walk(node.callee, scopes);
+      closure = callableOf(ct);
+      if (!closure && ct.kind !== 'unknown' && ct.kind !== 'any') {
+        diag('TYPE_MISMATCH', 'type', 'value is not callable', node.callee.span);
+      }
     }
 
     if (def) {
@@ -1185,9 +1322,17 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
     const spec = def?.higherOrder;
     const paramOffset = isPipeStage ? 1 : 0;
     node.arguments.forEach((arg, i) => {
+      if (!def) {
+        // 函数值调用 / 动态调用（1.2.0）：没有 LambdaSpec 可对账，实参一律按普通表达式分析——
+        // 箭头字面量在此经 walkArrowValue 成为函数值（可把函数传给函数），不再报 LAMBDA_NOT_ALLOWED。
+        walk(arg, scopes);
+        return;
+      }
       const isLambdaPos = spec !== undefined && spec.paramIndexes.includes(i + paramOffset);
       if (arg.kind === 'ArrowFunction') {
-        if (!isLambdaPos || !spec || !def) {
+        if (!isLambdaPos || !spec) {
+          // 注册函数的非高阶参数位上写箭头：冻结向量 ERR-lambda-position（isEmpty(x => x)）要求保持
+          // LAMBDA_NOT_ALLOWED——函数虽是值，但注册函数的实参位仍按声明签名校验，不隐式接受箭头。
           diag('LAMBDA_NOT_ALLOWED', 'semantic', 'arrow function only allowed in declared higher-order parameter positions', arg.span);
           walk(arg.body, scopes);
           return;
@@ -1203,18 +1348,8 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
         if (arg.params.length !== spec.arity) {
           diag('LAMBDA_ARITY_MISMATCH', 'semantic', 'lambda arity does not match the declaration', arg.span, { expected: spec.arity, actual: arg.params.length });
         }
-        // 遮蔽规则（§4.2.2）：禁与命名空间同名、禁与任一层已绑定参数同名、caseFold 冲突
-        const folded = new Set<string>();
-        for (const p of arg.params) {
-          if (registered.has(p) || scopes.some(s => s.params.includes(p))) {
-            diag('SEM_AMBIGUOUS_BINDING', 'semantic', 'lambda parameter shadows a namespace or outer binding', arg.span, { name: p });
-          }
-          const f = p.normalize('NFKC').toLowerCase();
-          if (folded.has(f)) {
-            diag('SEM_AMBIGUOUS_BINDING', 'semantic', 'lambda parameters collide after case folding', arg.span, { name: p });
-          }
-          folded.add(f);
-        }
+        // 遮蔽规则（§4.2.2）与 lambda 位共用同一实现
+        checkArrowParams(arg, scopes);
         const paramTypes = new Map<string, TypeRef>();
         arg.params.forEach((p, j) => paramTypes.set(p, spec.argumentTypes[j] ?? UNKNOWN));
         const bodyScope: Scope = { params: arg.params, paramTypes, inLambda: true };
@@ -1224,14 +1359,7 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
         }
         lambdaSpecs.set(arg.id, spec);
         // 纯度传递（§6.5 规则 8）：体内命中任何不纯原因 → lambda:<NodePath>
-        const innerHits = purityHits.filter(h => {
-          const n = preorder(arg).find(x => nodePos.get(x.id) === h.pos);
-          return n !== undefined;
-        });
-        if (innerHits.length > 0) {
-          const path = nodePathOf(ast, arg);
-          if (path !== null) hitPurity(arg, `lambda:${path}` as PurityReason);
-        }
+        propagateLambdaPurity(arg);
         return;
       }
       if (isLambdaPos) {
@@ -1251,7 +1379,9 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
     });
 
     void isPipeStage;
-    return def ? def.returns : UNKNOWN;
+    if (def) return def.returns;
+    if (closure) return closure.returns;
+    return UNKNOWN;
   }
 
   /**
@@ -1472,7 +1602,9 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
   if (expectedType && hasSignatureOnlyLeg(expectedType)) {
     diag('TYPE_MISMATCH', 'type', 'expectedType must not declare function/promise legs (value position)', ast.span, { locus: 'expectedType' });
   }
-  if (hasSignatureOnlyLeg(inferredType)) {
+  // 1.2.0：函数成为一等值——DSL 箭头产出的 function 腿是合法推断结果（登记在 dslFunctionTypes），
+  // 这里只拦"外来的"（Schema 声明的）function 腿与任何 promise 腿，冻结用例仍由本支覆盖。
+  if (hasForeignSignatureLeg(inferredType)) {
     diag('TYPE_MISMATCH', 'type', 'inferred type must not contain function/promise legs (value position)', ast.span, { locus: 'inferredType' });
   }
   for (const ns of namespacesUsed) {
