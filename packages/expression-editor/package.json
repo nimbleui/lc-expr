@@ -4,6 +4,6 @@
   "description": "表达式编辑器服务层（§12 / §15）：高亮、补全、诊断、hover、格式化、变量/函数面板、依赖分析、执行预览、调试视图与可视化条件构建器",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "dependencies": { "@expression/core": "0.2.0" },
+  "dependencies": { "@expression/core": "0.3.0" },
   "devDependencies": { "@expression/functions": "0.1.0" }
 }
