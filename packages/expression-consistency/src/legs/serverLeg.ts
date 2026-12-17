@@ -1,12 +1,12 @@
 /**
- * 服务端腿（§7.6.1 规则 7 / @lowcode-expr/server）：每向量按租户装配一台服务端运行时并走
+ * 服务端腿（§7.6.1 规则 7 / @lc-expr/server）：每向量按租户装配一台服务端运行时并走
  * `evaluate` 的结构化响应面，把五态响应归一化成与其它腿同形的 NormalizedOutcome。
  */
-import { createServerRuntime } from '@lowcode-expr/server';
+import { createServerRuntime } from '@lc-expr/server';
 import type {
   ExpressionProfile, FunctionRegistrySnapshot, SecurityPolicy,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import { projectDiagnostics, projectError } from '../normalize';
 import type { DifferentialLeg, DifferentialVector, NormalizedOutcome } from '../types';
 import {
@@ -27,7 +27,7 @@ export interface ServerLeg extends DifferentialLeg {
   dispose(): void;
 }
 
-/** 构造服务端腿：复用 @lowcode-expr/server 的完整求值链路（编译 → 上下文 → 执行 → 响应归一化）。 */
+/** 构造服务端腿：复用 @lc-expr/server 的完整求值链路（编译 → 上下文 → 执行 → 响应归一化）。 */
 export function createServerLeg(options: ServerLegOptions = {}): ServerLeg {
   const name = options.name ?? 'server';
   const tenantId = options.tenantId ?? VECTOR_TENANT_ID;

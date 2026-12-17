@@ -12,8 +12,8 @@
  * 本模块把该 union 冻结成 validatorExpectedType() 唯一构造点，validate 类规则强制使用它，
  * 调用方不得自带 expectedType 覆盖（覆盖等于把 §11.4 的判据交给端侧策略）。
  */
-import type { CompiledExpression, CompileResult, ExpressionEngine, ExpressionProfile, ExpressionValue, Result, TypeRef } from '@lowcode-expr/core';
-import { makeDiagnostic, unwrapResult } from '@lowcode-expr/core';
+import type { CompiledExpression, CompileResult, ExpressionEngine, ExpressionProfile, ExpressionValue, Result, TypeRef } from '@lc-expr/core';
+import { makeDiagnostic, unwrapResult } from '@lc-expr/core';
 import type { AdapterExecutionInput } from '../execution';
 
 /**

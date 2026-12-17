@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import {
   HIGHLIGHT_TOKEN_NAME, createExpressionEditorController, createMonarchGrammar, positionToOffset,
   registerMonacoExpressionLanguage,
-} from '@lowcode-expr/editor';
+} from '@lc-expr/editor';
 import type {
   MonacoCompletionProviderLike, MonacoFormattingProviderLike, MonacoHoverProviderLike, MonacoLike,
   MonacoMarkerLike, MonacoModelLike,
-} from '@lowcode-expr/editor';
+} from '@lc-expr/editor';
 import { makeWorkspace } from './helpers';
 
 function makeModel(source: string): MonacoModelLike {

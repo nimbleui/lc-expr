@@ -3,8 +3,8 @@ import CodeBlock from '../components/CodeBlock.vue';
 
 const emit = defineEmits<{ navigate: [path: string] }>();
 
-const quickStart = `import { createExpressionEngine, snapshotProvider } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+const quickStart = `import { createExpressionEngine, snapshotProvider } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 
 // 1. 函数注册表：标准函数 → 不可变快照
 const registry = registerStandardFunctions().buildSnapshot();
@@ -95,9 +95,9 @@ const steps = [
 ];
 
 const packages = [
-  { name: '@lowcode-expr/core', desc: '引擎核心：词法、语法、AST、编译器、解释器、安全与预算', path: '/packages' },
-  { name: '@lowcode-expr/functions', desc: '标准函数库（36 个内置函数，含 10 个高阶原语）', path: '/functions' },
-  { name: '@lowcode-expr/docs', desc: '本文件站：API 文档、标准函数库、语法速查与表达式实验台', path: '/packages' },
+  { name: '@lc-expr/core', desc: '引擎核心：词法、语法、AST、编译器、解释器、安全与预算', path: '/packages' },
+  { name: '@lc-expr/functions', desc: '标准函数库（36 个内置函数，含 10 个高阶原语）', path: '/functions' },
+  { name: '@lc-expr/docs', desc: '本文件站：API 文档、标准函数库、语法速查与表达式实验台', path: '/packages' },
 ];
 </script>
 
@@ -118,7 +118,7 @@ const packages = [
   <h2 id="quickstart">快速开始</h2>
   <p>
     下面是最小可运行流程：装配 Registry 与策略 → 创建引擎 → 编译表达式 → 创建执行上下文 → 同步求值。
-    示例与 <code>@lowcode-expr/core</code> 的测试用例保持同一形态，可直接复制到 Node 或浏览器工程。
+    示例与 <code>@lc-expr/core</code> 的测试用例保持同一形态，可直接复制到 Node 或浏览器工程。
   </p>
   <CodeBlock :code="quickStart" title="minimal.ts" />
 

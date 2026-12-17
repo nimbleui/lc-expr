@@ -13,8 +13,8 @@ export default defineConfig({
   resolve: {
     alias: {
       // 直接引用工作区源码：文档与实验台始终跟最新实现同步，无需先跑包构建
-      '@lowcode-expr/core': path.resolve(repoRoot, 'packages/expression-core/src/index.ts'),
-      '@lowcode-expr/functions': path.resolve(repoRoot, 'packages/expression-functions/src/index.ts'),
+      '@lc-expr/core': path.resolve(repoRoot, 'packages/expression-core/src/index.ts'),
+      '@lc-expr/functions': path.resolve(repoRoot, 'packages/expression-functions/src/index.ts'),
     },
   },
   server: {

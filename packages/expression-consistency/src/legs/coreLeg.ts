@@ -6,11 +6,11 @@
  * 而向量快照的 versions 固定为 1；跨向量复用引擎会让不同 data 命中同一缓存条目
  * （表现为 steps=0 与陈旧值），与真实宿主"数据变更必须递增版本"的契约不符。
  */
-import { createExpressionEngine, snapshotProvider } from '@lowcode-expr/core';
+import { createExpressionEngine, snapshotProvider } from '@lc-expr/core';
 import type {
   ExpressionEngine, ExpressionProfile, FunctionRegistrySnapshot, SecurityPolicy,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import { projectDiagnostics, projectError } from '../normalize';
 import type { DifferentialLeg, DifferentialVector, NormalizedOutcome } from '../types';
 import {

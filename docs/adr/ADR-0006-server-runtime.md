@@ -7,7 +7,7 @@
 
 ## 1. 交付范围
 
-新包 `packages/expression-server`（`@lowcode-expr/server` 0.1.0）：
+新包 `packages/expression-server`（`@lc-expr/server` 0.1.0）：
 
 | 能力 | 落点 | 测试（10 用例） |
 |---|---|---|
@@ -47,7 +47,7 @@
 
 **S7 生命周期**：`dispose` 幂等，释放全部租户引擎（`AsyncRuntime` 中止在飞任务、缓存清空）；之后 `evaluate` / `evaluateAsync` 返回 `rejected` + `ENGINE_DISPOSED`（phase `artifact`）。
 
-**S8 一致性验证（服务端腿）**：`test/consistency.test.ts` 把 `@lowcode-expr/testkit` 的 207 条 golden vectors（附录 A 逐行 × 附录 E 逐码）全量经服务端运行时求值，用 testkit 的 `assertDiagnostics` / `assertRuntime` 与冻结 oracle 逐条对账（编译期 `code/params`、`warning/noWarning`；运行期 `value/error.code/error.phase/error.details`），全部通过。服务端运行时只是 Core 的编排层，不持有第二套语义副本。
+**S8 一致性验证（服务端腿）**：`test/consistency.test.ts` 把 `@lc-expr/testkit` 的 207 条 golden vectors（附录 A 逐行 × 附录 E 逐码）全量经服务端运行时求值，用 testkit 的 `assertDiagnostics` / `assertRuntime` 与冻结 oracle 逐条对账（编译期 `code/params`、`warning/noWarning`；运行期 `value/error.code/error.phase/error.details`），全部通过。服务端运行时只是 Core 的编排层，不持有第二套语义副本。
 
 ## 3. 携带的已知缺口（登记待排）
 
@@ -60,7 +60,7 @@
 
 ## 4. 验证口径与实测数字（2026-12-16）
 
-- 新包 `packages/expression-server` 已登记根 `workspaces`、`tsconfig.build.json`、根 `test` 脚本与 `package-lock.json`，`node_modules/@lowcode-expr/server` 工作区链接。
+- 新包 `packages/expression-server` 已登记根 `workspaces`、`tsconfig.build.json`、根 `test` 脚本与 `package-lock.json`，`node_modules/@lc-expr/server` 工作区链接。
 - 服务端测试：**10/10 通过**（`server.test.ts` 9 + `consistency.test.ts` 1，内部逐条对账 207 条 vectors）。
 - 全仓终态：**531/531 绿，EXIT=0**（core 135 + functions 8 + adapter 105 + worker 24 + editor 41 + **server 10** + testkit 208）；`npm run build` 零错误。
 - 设计文档基线未动（3828 行 / 395,032 字节 = F-80 版）。全部改动未提交（本目录非 git 仓库），等用户审。

@@ -12,9 +12,9 @@ import {
   parse, lex, childrenOf, countNodes, astDepth, preorder, serializeAst, parseNode,
   sha256Hex, utf8ByteLength, canonicalSerialize, numberToString, EngineConfigError, createBudget, PROFILE_BASELINES,
   resolveFunction, isDangerousKey, normalizeKeyName,
-} from '@lowcode-expr/core';
-import type { CapabilityGrant, ExpressionProfile, FunctionDefinition, ScopeProvider } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import type { CapabilityGrant, ExpressionProfile, FunctionDefinition, ScopeProvider } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 
 const baseRegistry = registerStandardFunctions().buildSnapshot();
 

@@ -273,7 +273,7 @@ engine.dispose();   // 幂等；释放 LRU 缓存与 AsyncRuntime`,
     signature: 'registerStandardFunctions(): FunctionRegistryBuilder',
     summary: '从标准函数清单 functions.manifest.json 构建注册表 Builder，随后 .buildSnapshot() 冻结成不可变快照。',
     returns: 'FunctionRegistryBuilder：可继续 register 自定义函数，再 buildSnapshot()',
-    example: `import { registerStandardFunctions } from '@lowcode-expr/functions';
+    example: `import { registerStandardFunctions } from '@lc-expr/functions';
 
 const registry = registerStandardFunctions().buildSnapshot();
 console.log(registry.definitions.length); // 36
@@ -288,7 +288,7 @@ const extended = registerStandardFunctions().extend(customBuilder).buildSnapshot
     name: 'createRegistryBuilder',
     signature: 'createRegistryBuilder(): FunctionRegistryBuilder',
     summary: '新建函数注册 Builder。没有全局可变 Registry：每次注册都通过 Builder，构建出的快照不可变。',
-    example: `import { createRegistryBuilder } from '@lowcode-expr/core';
+    example: `import { createRegistryBuilder } from '@lc-expr/core';
 
 const builder = createRegistryBuilder();
 const res = builder.register({
@@ -356,7 +356,7 @@ if (res.ok) {
     name: 'ok / err',
     signature: 'ok<T>(value: T): Result<T>\nerr(error: ExpressionError): Result<never>',
     summary: 'Result 判别联合的两个构造器，用于宿主侧封装自己的执行结果或测试断言。',
-    example: `import { ok, err, makeError } from '@lowcode-expr/core';
+    example: `import { ok, err, makeError } from '@lc-expr/core';
 
 const good = ok(42);                       // { ok: true, value: 42 }
 const bad = err(makeError('ACCESS_DENIED', 'execute', 'path denied'));
@@ -369,7 +369,7 @@ if (!bad.ok) console.log(bad.error.code);  // 'ACCESS_DENIED'`,
     name: 'AST 工具函数',
     signature: 'childrenOf(node): ExpressionNode[]\ncountNodes(node): number\nastDepth(node): number\npreorder(node): ExpressionNode[]\nparseNode(raw: unknown): Result<ExpressionNode>\nserializeAst(node): unknown',
     summary: '遍历、计数与序列化 AST；parseNode 用于加载外部 AST 时做形状校验（未知 kind、缺字段、多余键一律拒绝）。',
-    example: `import { childrenOf, countNodes, astDepth, preorder, parseNode, serializeAst } from '@lowcode-expr/core';
+    example: `import { childrenOf, countNodes, astDepth, preorder, parseNode, serializeAst } from '@lc-expr/core';
 
 const ast = engine.parse('page.rows |> filter(r => r.age >= 18)').ast!;
 console.log(countNodes(ast), astDepth(ast));
@@ -385,7 +385,7 @@ if (restored.ok) console.log(restored.value.kind);`,
     name: '缓存键与 LRU',
     signature: 'parseCacheKey(sourceHash, languageVersion, compilerVersion, profile): string\ncompileCacheKey(parts: CompileKeyParts): string\nresultCacheKey(compileKey, tenantId, depVersions, pure, authFingerprint): string\ncreateLruCache<V>(maxEntries: number): LruCache<V>',
     summary: '三类缓存键构造器与 LRU 载体，供平台侧调度器复用同一套键口径，保证编译/结果缓存与产物绑定一致。',
-    example: `import { parseCacheKey, compileCacheKey, resultCacheKey, createLruCache } from '@lowcode-expr/core';
+    example: `import { parseCacheKey, compileCacheKey, resultCacheKey, createLruCache } from '@lc-expr/core';
 
 const pKey = parseCacheKey(artifact.sourceHash, '1.0', COMPILER_VERSION, 'transform');
 const cKey = compileCacheKey({
@@ -407,7 +407,7 @@ const cache = createLruCache<CompiledExpression>(256);`,
     name: 'assertSafeKey / isDangerousKey',
     signature: 'isDangerousKey(name: string): boolean\nassertSafeKey(name: string, opts: AssertSafeKeyOpts): void',
     summary: '危险键名校验（__proto__ / constructor / prototype 及其同形变体）。对象字面量静态键在编译期过此检查，计算键在运行期二次校验。',
-    example: `import { isDangerousKey, assertSafeKey } from '@lowcode-expr/core';
+    example: `import { isDangerousKey, assertSafeKey } from '@lc-expr/core';
 
 isDangerousKey('__proto__'); // true
 // 编译期与运行期分别传 callSite 与对应上下文
@@ -421,7 +421,7 @@ const groups = [...new Set(sections.map((s) => s.group))];
 <template>
   <h1>API 参考</h1>
   <p class="lead">
-    <code>@lowcode-expr/core</code> 公共 API 逐项说明：签名、参数、返回值、可运行示例与注意事项。
+    <code>@lc-expr/core</code> 公共 API 逐项说明：签名、参数、返回值、可运行示例与注意事项。
     所有示例都假定已按“快速开始”完成 registry / policy / scope / engine 的装配。
   </p>
 

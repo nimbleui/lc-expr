@@ -1,4 +1,4 @@
-import type { ExpressionProfile, TypeRef } from '@lowcode-expr/core';
+import type { ExpressionProfile, TypeRef } from '@lc-expr/core';
 
 export interface CustomTypeOption {
   key: string;

@@ -7,15 +7,15 @@ import assert from 'node:assert/strict';
 import {
   COMPILER_VERSION, CORE_VERSION, RUNTIME_VERSION, contextFingerprintOf, createExpressionEngine,
   freezePolicySnapshot, makeError, normalizeContextValue, snapshotProvider,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 import type {
   CapabilityGrant, ExecutionLimits, ExpressionEngine, SecurityPolicy, TypeRef,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import {
   createChannelPair, createExpressionWorker, createWorkerHost, PROTOCOL_VERSION,
-} from '@lowcode-expr/worker';
-import type { WorkerMessage, WorkerChannel } from '@lowcode-expr/worker';
+} from '@lc-expr/worker';
+import type { WorkerMessage, WorkerChannel } from '@lc-expr/worker';
 
 const SCHEMAS: Record<string, TypeRef | null> = { page: null, form: null, api: null };
 
@@ -278,7 +278,7 @@ test('跨租户 grant → ACCESS_DENIED（租户 A 引擎不跑租户 B grant）
 
 test('分片上限 N/N+1 边界：接收侧自身装配值判定，超限不截断（F-65）', async () => {
   const chunk = norm({ user: { age: 20 } });
-  const { canonicalBytes } = await import('@lowcode-expr/core');
+  const { canonicalBytes } = await import('@lc-expr/core');
   const bytes = canonicalBytes(chunk);
   for (const [limit, expectOk] of [[bytes, true], [bytes - 1, false]] as const) {
     const { engine, host, worker } = setup({ maxWorkerChunkBytes: limit });
@@ -296,7 +296,7 @@ test('整条上限：接收侧超限整条拒绝；发起侧提前失败同码�
   // 阈值动态取：init 恰好能过、eval 必然超（避免装配期 worker-limits-inverted：
   // 缺省 chunk 4MB 会大于收紧后的整条上限，两侧必须一起收紧）
   const probe = makeHostEngine();
-  const { canonicalBytes } = await import('@lowcode-expr/core');
+  const { canonicalBytes } = await import('@lc-expr/core');
   const initBytes = canonicalBytes(makeInit(probe));
   const limit = initBytes + 10;
   const { engine, host, worker } = setup({ maxWorkerMessageBytes: limit, maxWorkerChunkBytes: limit });

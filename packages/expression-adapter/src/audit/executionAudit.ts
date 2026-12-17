@@ -2,10 +2,10 @@
  * 执行审计落盘桥接与保留期治理（§14.1 `expression_execution_audit` 写入契约 / 附录 D.5 / §13.4）。
  *
  * 分工：
- *  - 采样决策在 `@lowcode-expr/server`：失败/拒绝/超预算 100% 记录，成功按 traceId 采样（D.5）；
+ *  - 采样决策在 `@lc-expr/server`：失败/拒绝/超预算 100% 记录，成功按 traceId 采样（D.5）；
  *  - 本模块只做两件事：① 把运行时审计条目映射成存储行并写入 `ExpressionStore.recordAudit`；
  *    ② 按保留期计算截断时刻并调用 `ExpressionStore.purgeAudit` 清理过期行。
- * 结构兼容：`ExecutionAuditEntryLike` 与 `@lowcode-expr/server` 的 `ServerAuditEntry` 同形，
+ * 结构兼容：`ExecutionAuditEntryLike` 与 `@lc-expr/server` 的 `ServerAuditEntry` 同形，
  * 因此无需 adapter → server 的运行时依赖（server 的 `audit.sink` 可直接接 `createExecutionAuditSink(store)`）。
  * 脱敏：落盘载荷只含 `ok / sampled` 两个布尔标量，不含数据值原文、消息正文或用户标识（§13.4 / D.5）。
  */

@@ -1,7 +1,7 @@
 /**
  * 四端一致性差分矩阵全量验证（§18.5 / 附录 G.3 T3）：
  * 207 条 golden vectors 同时经 browser（vm 沙箱）/ node（Core in-process）/ worker（握手 + eval 信封）/
- * server（@lowcode-expr/server 运行时）四条腿求值，以 node 为参考腿逐字段比对
+ * server（@lc-expr/server 运行时）四条腿求值，以 node 为参考腿逐字段比对
  * value / error.code / error.phase / error.details / diagnostics / stats.steps。
  * 另含：参考腿对冻结 oracle 的逐条对账 + 故意篡改一腿的负对照（证明矩阵不是空转）。
  */
@@ -9,15 +9,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type {
   Diagnostic, ExpressionError, ExpressionProfile, ExpressionValue, Result,
-} from '@lowcode-expr/core';
-import { assertDiagnostics, assertRuntime, semanticsVectors } from '@lowcode-expr/testkit';
+} from '@lc-expr/core';
+import { assertDiagnostics, assertRuntime, semanticsVectors } from '@lc-expr/testkit';
 import {
   createBrowserLeg, createCoreLeg, createServerLeg, createWorkerLeg, formatReport,
   runDifferentialMatrix,
-} from '@lowcode-expr/consistency';
+} from '@lc-expr/consistency';
 import type {
   DifferentialLeg, DifferentialVector, NormalizedOutcome,
-} from '@lowcode-expr/consistency';
+} from '@lc-expr/consistency';
 
 interface Vector {
   id: string;

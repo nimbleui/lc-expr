@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { ALL_ERROR_CODES, ERROR_META } from '@lowcode-expr/core';
+import { ALL_ERROR_CODES, ERROR_META } from '@lc-expr/core';
 import { ERROR_DESCRIPTIONS } from '../data/errorDescriptions';
 
 interface ErrorMetaView {

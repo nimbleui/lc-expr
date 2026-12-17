@@ -2,13 +2,13 @@
  * 编辑器测试共用装配：带 Schema 的 page / form 上下文、标准函数库、租户策略与 grant。
  * 所有用例共享同一份 Schema 与模拟数据，保证补全 / hover / 面板 / 预览看到的是同一套世界。
  */
-import { createExpressionEngine, lazyProvider } from '@lowcode-expr/core';
+import { createExpressionEngine, lazyProvider } from '@lc-expr/core';
 import type {
   CapabilityGrant, ExpressionProfile, ExpressionValue, ProviderRead, SecurityPolicy, TypeRef,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
-import { createExpressionEditor } from '@lowcode-expr/editor';
-import type { ExpressionEditor } from '@lowcode-expr/editor';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
+import { createExpressionEditor } from '@lc-expr/editor';
+import type { ExpressionEditor } from '@lc-expr/editor';
 
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };
 const STRING: TypeRef = { kind: 'primitive', name: 'string' };

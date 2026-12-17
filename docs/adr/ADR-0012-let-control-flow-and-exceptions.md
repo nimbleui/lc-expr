@@ -81,7 +81,7 @@ ADR-0011 的一期交付只做了函数值与 `const` 声明，明确把 `let` �
 | `compilerVersion` | 1.2.0 → **1.3.0** | 语法面新增 let/赋值/块/while/try/catch/throw 与 6 个 AST 节点；新增赋值静态检查、递归自引用放行与函数属性协议（Minor） |
 | `runtimeVersion` | 1.1.0 → **1.2.0** | 新写法可得出结果（旧写法结果不变），按「任一表达式的结果可能变化」升位 |
 | `coreApiVersion` | 1.2.0 → **1.3.0** | 公共类型面补导出 `LetNode` 并新增 6 个节点类型；`accessorGet` 增加可选参数 |
-| `coreVersion` | 0.3.0 → **0.4.0** | 包发布版本聚合升位；7 个包的 `@lowcode-expr/core` 钉版与 lockfile 同步 |
+| `coreVersion` | 0.3.0 → **0.4.0** | 包发布版本聚合升位；7 个包的 `@lc-expr/core` 钉版与 lockfile 同步 |
 
 测试新增：`packages/expression-core/test/control-flow-and-let.test.ts`（15 用例：词法/上下文关键字兼容、顶层/块解析形态、AST 契约与子节点序、语法错误、let/赋值/块/闭包捕获、赋值静态检查、while 与预算、try/catch 与未捕获 throw、catch 不吞引擎拒绝、递归与深度预算、函数值属性协议、产物往返、外部 AST 形状校验）与 `packages/expression-editor/test/control-flow-and-let.test.ts`（6 用例：高亮、补全、悬浮、格式化幂等、诊断与预览、调试视图）。全仓库 621 用例通过（含四端一致性金样向量与 `ERR-lambda-position`）。
 

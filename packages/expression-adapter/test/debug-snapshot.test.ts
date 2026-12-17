@@ -6,8 +6,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDebugSnapshotService } from '@lowcode-expr/adapter';
-import type { DebugSnapshotOptions, SnapshotCaptureInput } from '@lowcode-expr/adapter';
+import { createDebugSnapshotService } from '@lc-expr/adapter';
+import type { DebugSnapshotOptions, SnapshotCaptureInput } from '@lc-expr/adapter';
 
 function svc(over: Partial<DebugSnapshotOptions> = {}, now: () => number = () => 1000) {
   return createDebugSnapshotService({ authorize: () => true, clock: now, ...over });

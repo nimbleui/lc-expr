@@ -4,7 +4,7 @@
  * 只做 TypeRef → 可读字符串的投影，不改写任何类型判定：同一份 TypeRef 在补全、hover、面板里
  * 必然显示同一串文本，避免三个消费点各写一套拼法导致"同一变量三处类型不一致"。
  */
-import type { FunctionDefinition, TypeRef } from '@lowcode-expr/core';
+import type { FunctionDefinition, TypeRef } from '@lc-expr/core';
 import type { FunctionItem, FunctionParamItem } from '../types';
 
 /** TypeRef → 展示文本（§9.2 八条腿逐条覆盖）。depth 防宿主传入自引用对象造成无限递归。 */

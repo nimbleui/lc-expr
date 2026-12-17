@@ -9,9 +9,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createExpressionEngine, snapshotProvider, createRegistryBuilder, COMPILER_VERSION, RUNTIME_VERSION } from '@lowcode-expr/core';
-import type { CapabilityGrant, Diagnostic, FunctionDefinition, ScopeProvider, TypeRef } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+import { createExpressionEngine, snapshotProvider, createRegistryBuilder, COMPILER_VERSION, RUNTIME_VERSION } from '@lc-expr/core';
+import type { CapabilityGrant, Diagnostic, FunctionDefinition, ScopeProvider, TypeRef } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 
 const baseRegistry = registerStandardFunctions().buildSnapshot();
 const fns = baseRegistry.definitions.map(d => d.name);

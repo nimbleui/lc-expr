@@ -7,7 +7,7 @@
 
 ## 1. 交付范围
 
-新包 `packages/expression-consistency`（`@lowcode-expr/consistency` 0.1.0，CI/对账 harness 包）：
+新包 `packages/expression-consistency`（`@lc-expr/consistency` 0.1.0，CI/对账 harness 包）：
 
 | 能力 | 落点 | 测试（16 用例） |
 |---|---|---|
@@ -16,7 +16,7 @@
 | 浏览器主线程腿（vm 沙箱仅浏览器标准全局 + 沙箱内 CommonJS 加载器 + dist 产物） | `src/legs/browserLeg.ts` `createBrowserLeg` / `sandboxInfo` | `test/browser-leg.test.ts`（3） |
 | Node 腿（Core in-process 引擎） | `src/legs/coreLeg.ts` `createCoreLeg` | `test/four-leg.test.ts`（3） |
 | Web Worker 腿（主线程编译 + 握手 + eval 信封 + loadArtifact 复校） | `src/legs/workerLeg.ts` `createWorkerLeg` / `prepare` | 同上 |
-| 服务端腿（`@lowcode-expr/server` 五态响应归一化） | `src/legs/serverLeg.ts` `createServerLeg` | 同上 |
+| 服务端腿（`@lc-expr/server` 五态响应归一化） | `src/legs/serverLeg.ts` `createServerLeg` | 同上 |
 | 四腿共享装配口径（租户 / 策略 / 授权 / 快照） | `src/legs/shared.ts` | 同上 |
 | 207 条 golden vectors 四腿全量差分 + 参考腿对冻结 oracle 逐条对账 + 篡改负对照 | `test/four-leg.test.ts` | 3（含 207×3 = 621 格差分） |
 | 公共类型面与导出 | `src/types.ts`、`src/index.ts` | — |
@@ -30,7 +30,7 @@
 
 ## 2. 契约衔接决策
 
-**C1 harness 包定位（不进 Core 依赖树）**：§18.5 / T3 的差分矩阵需要同时驱动 Core、Worker、Server 三条运行时路径，并需要一个隔离 realm 承载浏览器腿（依赖 `node:vm`/`node:fs`/`node:path`）。`@lowcode-expr/testkit` 被 `@lowcode-expr/server` 反向依赖，把矩阵塞进 testkit 会形成环，故新建 `@lowcode-expr/consistency` 作为独立的 CI/对账 harness 包；§15「Core 不依赖 Vue/DOM/网络库」的约束只作用于 `@lowcode-expr/core`，本包不进入任何运行时依赖树。
+**C1 harness 包定位（不进 Core 依赖树）**：§18.5 / T3 的差分矩阵需要同时驱动 Core、Worker、Server 三条运行时路径，并需要一个隔离 realm 承载浏览器腿（依赖 `node:vm`/`node:fs`/`node:path`）。`@lc-expr/testkit` 被 `@lc-expr/server` 反向依赖，把矩阵塞进 testkit 会形成环，故新建 `@lc-expr/consistency` 作为独立的 CI/对账 harness 包；§15「Core 不依赖 Vue/DOM/网络库」的约束只作用于 `@lc-expr/core`，本包不进入任何运行时依赖树。
 
 **C2 差分字段清单（§14.1 判定方法 / T2-CACHE-06）**：比对字段冻结为 7 项：`kind`、`value`、`error.code`、`error.phase`、`error.details`、`diagnostics`、`stats.steps`。口径：
 - `kind` 是分支判别式（`ok / compile-error / runtime-error / context-error / rejected / leg-error`），不等即短路只记一条发现（分支不同则 value 与 error 无从对照）；
@@ -39,7 +39,7 @@
 - 诊断在 `ok` / `runtime-error` 分支同样参与比对（覆盖 warning/noWarning 面）；
 - 身份三件套（`expressionId / executionId / traceId`）、`error.message`、`error.span`、`elapsedMs` 刻意不进差分（§13.3 / D.5 口径，D.5 明列 `elapsedMs` 不进逐字段差分）。
 
-**C3 浏览器主线程腿（vm 隔离 realm，非真实浏览器进程）**：用 `node:vm` 建立仅含浏览器与 Node 共有标准能力（`console / setTimeout / clearTimeout / AbortController`）的隔离 realm，刻意不注入 `process / require / Buffer / module / global / exports`；沙箱内自带最小 CommonJS 加载器，把 `packages/expression-core/dist` 与 `packages/expression-functions/dist` 的已构建产物装进沙箱执行，`@lowcode-expr/core` 解析到沙箱内同一份 core 模块，任何对宿主 Node 模块的 `require` 直接抛错。`sandboxInfo()` 暴露装载模块数与关键宿主全局的 `typeof` 探针（测试断言六项均为 `undefined`）。诚实记录：这不是 Chrome/Firefox 进程，不能覆盖真实帧长、事件循环与 DOM 绑定；它证明的是"同一份同构产物在缺少 Node 宿主能力时仍得出与 Node 腿逐字段一致的结果"（§15 同构前提的可执行化）。
+**C3 浏览器主线程腿（vm 隔离 realm，非真实浏览器进程）**：用 `node:vm` 建立仅含浏览器与 Node 共有标准能力（`console / setTimeout / clearTimeout / AbortController`）的隔离 realm，刻意不注入 `process / require / Buffer / module / global / exports`；沙箱内自带最小 CommonJS 加载器，把 `packages/expression-core/dist` 与 `packages/expression-functions/dist` 的已构建产物装进沙箱执行，`@lc-expr/core` 解析到沙箱内同一份 core 模块，任何对宿主 Node 模块的 `require` 直接抛错。`sandboxInfo()` 暴露装载模块数与关键宿主全局的 `typeof` 探针（测试断言六项均为 `undefined`）。诚实记录：这不是 Chrome/Firefox 进程，不能覆盖真实帧长、事件循环与 DOM 绑定；它证明的是"同一份同构产物在缺少 Node 宿主能力时仍得出与 Node 腿逐字段一致的结果"（§15 同构前提的可执行化）。
 
 **C4 每向量独立引擎（差分 harness 的隔离口径）**：初版让 node 腿跨向量复用一台引擎，结果 `A1-false` 等向量拿到 `A1-true` 的陈旧值且 `stats.steps = 0`——根因是 Core 结果缓存键包含上下文依赖版本（§4.5.2），而向量快照的 `versions` 固定为 1；真实宿主"数据变更必须递增版本"的契约在静态向量集上不成立。修复：node / browser / worker 腿一律**每向量新建引擎/会话**（server 腿本就按向量装配运行时）；worker 侧同时规避了 Worker 内 Provider `version()` 恒 0 导致的同源码跨 data 缓存命中。
 
@@ -73,7 +73,7 @@
 
 ## 4. 验证口径与实测数字（2026-12-16）
 
-- 新包 `packages/expression-consistency` 已登记根 `workspaces`、`tsconfig.build.json`、根 `test` 脚本与 `package-lock.json`，`node_modules/@lowcode-expr/consistency` 工作区目录联接；根 `package.json` 的 `test` 脚本已含 `packages/expression-consistency/dist-test/*.test.js`。
+- 新包 `packages/expression-consistency` 已登记根 `workspaces`、`tsconfig.build.json`、根 `test` 脚本与 `package-lock.json`，`node_modules/@lc-expr/consistency` 工作区目录联接；根 `package.json` 的 `test` 脚本已含 `packages/expression-consistency/dist-test/*.test.js`。
 - 一致性包测试：**16/16 通过**（`matrix.test.ts` 10 + `browser-leg.test.ts` 3 + `four-leg.test.ts` 3）；四腿全量差分 207 向量 × 3 对比腿 = 621 格 **0 发现**；Worker 腿 `statsMissing = 31`（= runtimeError 数，协议缺口显式计数）。
 - Worker 包：**26/26 通过**（新增 `walkChunk` length 回归 1 + `onRemoteStats` 正负对照 1）。
 - 全仓终态：**559/559 绿，EXIT=0**（core 135 + functions 8 + adapter 115 + worker 26 + editor 41 + server 10 + **consistency 16** + testkit 208）；`npm run build` 零错误。

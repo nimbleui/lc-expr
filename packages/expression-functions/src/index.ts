@@ -4,8 +4,8 @@
  * 实现体按 name 装配。清单缺项 / 实现缺项 / 与 §6.1 能力范围不一致 → 构建期抛错（T2-REG-01）。
  * 日期函数（now/formatDate/dateDiff/addDays）AC-04 收敛前不随标准库发布（§6.1）。
  */
-import type { FunctionDefinition, FunctionRegistryBuilder } from '@lowcode-expr/core';
-import { createRegistryBuilder } from '@lowcode-expr/core';
+import type { FunctionDefinition, FunctionRegistryBuilder } from '@lc-expr/core';
+import { createRegistryBuilder } from '@lc-expr/core';
 import manifest from './functions.manifest.json';
 import { implementations, higherOrderImplementations } from './implementations';
 

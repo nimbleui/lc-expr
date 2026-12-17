@@ -6,11 +6,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ALL_NODE_KINDS, childrenOf, createExpressionEngine, lex, serializeAst, snapshotProvider,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 import type {
   CapabilityGrant, ExpressionNode, ExpressionValue, Result, TypeRef,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 
 const registry = registerStandardFunctions().buildSnapshot();
 

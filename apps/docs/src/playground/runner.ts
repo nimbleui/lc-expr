@@ -1,4 +1,4 @@
-import { countNodes, createExpressionEngine, snapshotProvider } from '@lowcode-expr/core';
+import { countNodes, createExpressionEngine, snapshotProvider } from '@lc-expr/core';
 import type {
   CapabilityGrant,
   CompileOptions,
@@ -8,8 +8,8 @@ import type {
   FunctionRegistrySnapshot,
   SourceSpan,
   TypeRef,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import { NAMESPACES } from '../data/examples';
 
 const TENANT_ID = 'playground';

@@ -7,7 +7,7 @@
 
 ## 1. 交付范围（§12.1 十二项能力逐项 + §12.2 + §15）
 
-新包 `packages/expression-editor`（`@lowcode-expr/editor`），目录与 §15 对齐：
+新包 `packages/expression-editor`（`@lc-expr/editor`），目录与 §15 对齐：
 
 | §12.1 / §12.2 能力 | 落点 | 测试（41 用例） |
 |---|---|---|
@@ -31,7 +31,7 @@
 
 ## 2. 契约衔接决策（未冻结自由度与实现自选口径）
 
-**E1 纯 TS 服务层 + 宿主注入 Monaco / Vue**：本仓不安装 `monaco-editor`、`vue` 运行时依赖。Monaco 侧只声明所需 API 的最小子集 `MonacoLike`（`languages.register / setLanguageConfiguration / setMonarchTokensProvider / registerCompletionItemProvider / registerHoverProvider / registerDocumentFormattingEditProvider`、`editor.setModelMarkers`），由宿主把真实 `monaco` 命名空间断言传入；Vue 侧只交付 `createExpressionEditorController`（`getState / subscribe / setSource / refresh / dispose`），组件用 `shallowRef + subscribe` 接入。理由：服务层可在 Node / Worker 直接测试（无需 DOM/jsdom），Monaco 与 Vue 的版本升级不波及补全/诊断/hover/格式化的判定逻辑。包依赖仅 `@lowcode-expr/core`（测试 devDependency 为 `@lowcode-expr/functions`）。
+**E1 纯 TS 服务层 + 宿主注入 Monaco / Vue**：本仓不安装 `monaco-editor`、`vue` 运行时依赖。Monaco 侧只声明所需 API 的最小子集 `MonacoLike`（`languages.register / setLanguageConfiguration / setMonarchTokensProvider / registerCompletionItemProvider / registerHoverProvider / registerDocumentFormattingEditProvider`、`editor.setModelMarkers`），由宿主把真实 `monaco` 命名空间断言传入；Vue 侧只交付 `createExpressionEditorController`（`getState / subscribe / setSource / refresh / dispose`），组件用 `shallowRef + subscribe` 接入。理由：服务层可在 Node / Worker 直接测试（无需 DOM/jsdom），Monaco 与 Vue 的版本升级不波及补全/诊断/hover/格式化的判定逻辑。包依赖仅 `@lc-expr/core`（测试 devDependency 为 `@lc-expr/functions`）。
 
 **E2 编辑器不拥有引擎**：`engine` 必传且复用宿主同一套 policy / registry / scope / languageVersion——「编辑器里看到的诊断」与「保存后编译的结果」同源；编辑器不调用 `engine.dispose()`。装配期 fail-closed：缺 `parse/compile/validate/analyze/options` 抛 `TypeError`；`profile` 不在六档内、`maxCompletionItems` 非正整数抛 `RangeError`。命名空间清单取 `engine.options.scope.namespaces()`，无 scope 时退化为 `policy.allowedNamespaces`（Schema 视为未声明）。
 
@@ -77,7 +77,7 @@
 
 ## 4. 验证口径与实测数字（2026-12-16）
 
-- 新包：`packages/expression-editor`（`@lowcode-expr/editor` 0.1.0），已登记根 `workspaces`、`tsconfig.build.json`、根 `test` 脚本与 `package-lock.json`；`node_modules/@lowcode-expr/editor` 工作区链接。
+- 新包：`packages/expression-editor`（`@lc-expr/editor` 0.1.0），已登记根 `workspaces`、`tsconfig.build.json`、根 `test` 脚本与 `package-lock.json`；`node_modules/@lc-expr/editor` 工作区链接。
 - 测试：**41/41 通过**（`editor-core.test.ts` 9 + `completion.test.ts` 8 + `hover.test.ts` 5 + `diagnostics-preview-debug.test.ts` 10 + `monaco-controller.test.ts` 9）。
 - 全仓终态：**521/521 绿，EXIT=0**（core 135 + functions 8 + adapter 105 + worker 24 + **editor 41** + testkit 208）；`npm run build` 零错误。
 - 设计文档基线未动（3828 行 / 395,032 字节 = F-80 版）。全部改动未提交（本目录非 git 仓库），等用户审。

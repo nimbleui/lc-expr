@@ -3,9 +3,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createExpressionEngine, snapshotProvider } from '@lowcode-expr/core';
-import type { CapabilityGrant, FunctionDefinition } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+import { createExpressionEngine, snapshotProvider } from '@lc-expr/core';
+import type { CapabilityGrant, FunctionDefinition } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 
 const registry = registerStandardFunctions().buildSnapshot();
 const fns = registry.definitions.map(d => d.name);
@@ -50,7 +50,7 @@ function makeEngine(extra: FunctionDefinition[], limits?: Record<string, number>
   return { engine, scope };
 }
 
-function ctxFor(engine: ReturnType<typeof makeEngine>['engine'], scope: ReturnType<typeof makeEngine>['scope'], artifact: import('@lowcode-expr/core').CompiledExpression, expressionId: string, limitsOverride?: Record<string, number>) {
+function ctxFor(engine: ReturnType<typeof makeEngine>['engine'], scope: ReturnType<typeof makeEngine>['scope'], artifact: import('@lc-expr/core').CompiledExpression, expressionId: string, limitsOverride?: Record<string, number>) {
   return engine.createContext({
     profile: 'async-read', grant, scope,
     expression: { ...artifact, expressionId },

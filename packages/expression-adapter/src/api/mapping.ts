@@ -10,8 +10,8 @@
  * 响应/错误映射的 scope 由 API Runtime 装配（把响应体/错误事实放进 api 命名空间），
  * 请求向映射的 scope 携带 form/page 等来源数据。装配义务在宿主，本层不发明数据通道。
  */
-import type { CompiledExpression, CompileResult, ExpressionEngine, ExpressionValue, Result, TypeRef } from '@lowcode-expr/core';
-import { makeDiagnostic, unwrapResult } from '@lowcode-expr/core';
+import type { CompiledExpression, CompileResult, ExpressionEngine, ExpressionValue, Result, TypeRef } from '@lc-expr/core';
+import { makeDiagnostic, unwrapResult } from '@lc-expr/core';
 import type { AdapterExecutionInput } from '../execution';
 
 /**

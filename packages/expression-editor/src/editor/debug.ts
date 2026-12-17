@@ -5,8 +5,8 @@
  * 执行轨迹来自 preview 求值后的 ExecutionTrace（§13.1 的 read/eval/call/callback/deny/exit 六类事件），
  * 逐条渲染为可读行。本模块只做投影，不重新解释节点或事件。
  */
-import { childrenOf } from '@lowcode-expr/core';
-import type { ExpressionEngine, ExpressionNode, ExpressionProfile, TraceEvent, TypeRef } from '@lowcode-expr/core';
+import { childrenOf } from '@lc-expr/core';
+import type { ExpressionEngine, ExpressionNode, ExpressionProfile, TraceEvent, TypeRef } from '@lc-expr/core';
 import type { AstViewNode, DebugView, PreviewInput, TraceViewLine } from '../types';
 import { diagnoseSource } from '../diagnostics/diagnostics';
 import { dependencyPathText } from './source';

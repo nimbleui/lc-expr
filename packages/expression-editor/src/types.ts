@@ -1,5 +1,5 @@
 /**
- * @lowcode-expr/editor 公共类型面（§12 / §15）。
+ * @lc-expr/editor 公共类型面（§12 / §15）。
  *
  * 本包是纯 TypeScript 的编辑器服务层：不依赖 Vue、DOM 或 monaco-editor 运行时，
  * 所有能力都是「输入源码 + 偏移 → 结构化结果」的纯函数式方法，可同时在浏览器、Worker
@@ -26,7 +26,7 @@ import type {
   ScopeSnapshot,
   TraceEvent,
   TypeRef,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 
 /** 编辑器坐标：行号、列号均 1 起算，单位为 UTF-16 code unit（与 Core SourcePosition 同尺）。 */
 export interface EditorPosition {

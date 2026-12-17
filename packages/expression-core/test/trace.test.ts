@@ -8,9 +8,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createExpressionEngine, snapshotProvider, lazyProvider, preorder } from '@lowcode-expr/core';
-import type { CapabilityGrant, FunctionDefinition, TraceEvent } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+import { createExpressionEngine, snapshotProvider, lazyProvider, preorder } from '@lc-expr/core';
+import type { CapabilityGrant, FunctionDefinition, TraceEvent } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 
 const registry = registerStandardFunctions().buildSnapshot();
 const fns = registry.definitions.map(d => d.name);

@@ -1,8 +1,8 @@
 {
-  "name": "@lowcode-expr/functions",
+  "name": "@lc-expr/functions",
   "version": "0.1.0",
   "description": "标准函数库：functions.manifest.json 是唯一权威清单（§6.1，T2-REG-01）",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "dependencies": { "@lowcode-expr/core": "0.4.0" }
+  "dependencies": { "@lc-expr/core": "0.4.0" }
 }

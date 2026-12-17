@@ -3,8 +3,8 @@ import type {
   ExpressionValue,
   FunctionDefinition,
   FunctionRegistrySnapshot,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import type { CustomFunctionDraft } from '../data/customFunctions';
 import { customTypeRefOf, draftToDefinitionCode } from '../data/customFunctions';
 import { runExpression } from './runner';

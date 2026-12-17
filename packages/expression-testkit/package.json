@@ -1,11 +1,11 @@
 {
-  "name": "@lowcode-expr/testkit",
+  "name": "@lc-expr/testkit",
   "version": "0.1.0",
   "description": "一致性测试：golden vectors（附录 A 逐行 × 附录 E 逐码）、断言工具；仅 dev/test 依赖（§15）",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "dependencies": {
-    "@lowcode-expr/core": "0.4.0",
-    "@lowcode-expr/functions": "0.1.0"
+    "@lc-expr/core": "0.4.0",
+    "@lc-expr/functions": "0.1.0"
   }
 }

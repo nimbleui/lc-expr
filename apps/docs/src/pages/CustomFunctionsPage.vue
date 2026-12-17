@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import type { ExpressionProfile } from '@lowcode-expr/core';
+import type { ExpressionProfile } from '@lc-expr/core';
 import CodeBlock from '../components/CodeBlock.vue';
 import { CONTEXT_JSON } from '../data/examples';
 import {
@@ -13,8 +13,8 @@ import type { CustomFunctionDraft, CustomFunctionPreset } from '../data/customFu
 import { runCustomFunction } from '../playground/customRunner';
 import type { CustomRunResult } from '../playground/customRunner';
 
-const quickstart = `import { createExpressionEngine } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+const quickstart = `import { createExpressionEngine } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 
 const builder = registerStandardFunctions(); // 或 createRegistryBuilder() 从零开始
 const registered = builder.register({

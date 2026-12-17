@@ -12,7 +12,7 @@
 import type {
   CapabilityGrant, CompiledExpression, ExecutionLimits, ExecutionStats, ExpressionError,
   ExpressionErrorCode, ExpressionValue, SecurityPolicySnapshot, TypeRef,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 
 /** 信封结构版本（§14.1 L3003：字面量 '1'，不是 string）。 */
 export const PROTOCOL_VERSION = '1';

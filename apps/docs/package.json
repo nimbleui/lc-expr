@@ -1,5 +1,5 @@
 {
-  "name": "@lowcode-expr/docs",
+  "name": "@lc-expr/docs",
   "private": true,
   "version": "0.1.0",
   "description": "表达式引擎文档站：API 文档、标准函数库、DSL 语法速查与表达式实验台",

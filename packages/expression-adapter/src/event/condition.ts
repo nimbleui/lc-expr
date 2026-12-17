@@ -13,7 +13,7 @@
  *   **不落入表达式运行时**——因此 FlowBudget 不产出 ExpressionError（那是 Core 管线内的载体），
  *   只给出布尔判定与读数，处置权在流程引擎（ADR-0003 登记）。
  */
-import type { CompiledExpression, CompileResult, ExpressionEngine, ExpressionValue, Result } from '@lowcode-expr/core';
+import type { CompiledExpression, CompileResult, ExpressionEngine, ExpressionValue, Result } from '@lc-expr/core';
 import type { AdapterExecutionInput } from '../execution';
 
 /**

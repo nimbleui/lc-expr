@@ -11,16 +11,16 @@
  */
 import {
   createExpressionEngine, effectiveLimits, normalizeContextValue, snapshotProvider,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 import type {
   ExecutionLimits, ExecutionStats, ExpressionEngine, ExpressionProfile, ExpressionValue,
   FunctionRegistrySnapshot, SecurityPolicy, TypeRef,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import {
   createChannelPair, createExpressionWorker, createWorkerHost,
-} from '@lowcode-expr/worker';
-import type { WorkerHost } from '@lowcode-expr/worker';
+} from '@lc-expr/worker';
+import type { WorkerHost } from '@lc-expr/worker';
 import { projectDiagnostics, projectError } from '../normalize';
 import type { DifferentialLeg, DifferentialVector, NormalizedOutcome } from '../types';
 import {

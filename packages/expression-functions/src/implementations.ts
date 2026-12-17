@@ -5,11 +5,11 @@
  * 以抛出 ExpressionError plain 对象表达，由解释器边界收口。
  * 高阶原语：循环在 Core 内置函数内，求值权经 LambdaInvoker 交回解释器（§6.5 决策）。
  */
-import type { ExpressionValue, PlainObject } from '@lowcode-expr/core';
+import type { ExpressionValue, PlainObject } from '@lc-expr/core';
 import {
   makeError, numberToString, toTruth, looseEquals, isDangerousKey, brandHandle,
-} from '@lowcode-expr/core';
-import type { FunctionContext, HigherOrderContext, LambdaHandle } from '@lowcode-expr/core';
+} from '@lc-expr/core';
+import type { FunctionContext, HigherOrderContext, LambdaHandle } from '@lc-expr/core';
 
 type Impl = (args: readonly ExpressionValue[], ctx: FunctionContext) => ExpressionValue;
 type HoImpl = (args: readonly (ExpressionValue | LambdaHandle)[], ctx: HigherOrderContext) => ExpressionValue;

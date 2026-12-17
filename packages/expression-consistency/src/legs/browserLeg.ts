@@ -1,20 +1,20 @@
 /**
  * 浏览器主线程腿（§18.5 四端之一）：用 `node:vm` 建立**仅含浏览器标准全局**的隔离 realm，
- * 把 `@lowcode-expr/core` 与 `@lowcode-expr/functions` 的已构建产物（dist，CommonJS）装进该 realm 内执行。
+ * 把 `@lc-expr/core` 与 `@lc-expr/functions` 的已构建产物（dist，CommonJS）装进该 realm 内执行。
  *
- * 为什么不是"再跑一遍 Node 腿"：`@lowcode-expr/core` 与 `@lowcode-expr/functions` 是纯 TS 同构产物
+ * 为什么不是"再跑一遍 Node 腿"：`@lc-expr/core` 与 `@lc-expr/functions` 是纯 TS 同构产物
  * （§15：不依赖 Vue/DOM/@types/node），浏览器主线程腿要证明的是**同一份 Core 产物在缺少 Node 宿主能力时
  * 仍得出同一结果**。沙箱刻意不注入 `process` / `require` / `Buffer` / `module` / `global` / `exports`，
  * 只给 `console`、`setTimeout`、`clearTimeout`、`AbortController`（浏览器与 Node 共有的标准能力），
  * 模块解析由测试侧的最小 CommonJS 加载器在沙箱内完成；任何对宿主 Node 模块的 require 都会抛错。
  *
- * 该文件是 CI/对账 harness 的一部分（依赖 node:vm/fs/path），不是 `@lowcode-expr/core` 的运行时依赖。
+ * 该文件是 CI/对账 harness 的一部分（依赖 node:vm/fs/path），不是 `@lc-expr/core` 的运行时依赖。
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import * as path from 'node:path';
 import * as vm from 'node:vm';
-import type { ExpressionProfile, FunctionRegistrySnapshot, SecurityPolicy } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+import type { ExpressionProfile, FunctionRegistrySnapshot, SecurityPolicy } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import { projectDiagnostics, projectError } from '../normalize';
 import type { DifferentialLeg, DifferentialVector, NormalizedOutcome } from '../types';
 import {
@@ -173,7 +173,7 @@ export function createBrowserLeg(options: BrowserLegOptions = {}): BrowserLeg {
     const dir = path.dirname(resolved);
     const inCore = resolved.startsWith(coreRoot + path.sep);
     const localRequire = (spec: string): unknown => {
-      if (spec === '@lowcode-expr/core') return load(coreEntry, coreFiles);
+      if (spec === '@lc-expr/core') return load(coreEntry, coreFiles);
       if (spec.startsWith('.')) {
         const target = path.resolve(dir, spec);
         const targetInCore = inCore && target.startsWith(coreRoot + path.sep);

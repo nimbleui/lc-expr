@@ -1,5 +1,5 @@
 /**
- * @lowcode-expr/adapter 公共导出面（§15：平台上下文适配，尽量不依赖 Vue）。
+ * @lc-expr/adapter 公共导出面（§15：平台上下文适配，尽量不依赖 Vue）。
  * 第二阶段交付 page/component/event/api/form/dependency/config/functions 八面；
  * 第三阶段批 3 增增量调度器（dependency/scheduler）。
  */

@@ -46,7 +46,7 @@ jobs:
         run: npm ci
 
       - name: 构建文档站
-        run: npm run build -w @lowcode-expr/docs
+        run: npm run build -w @lc-expr/docs
 
       - name: 打包文档产物
         run: |

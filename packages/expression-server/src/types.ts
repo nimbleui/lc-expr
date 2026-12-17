@@ -1,5 +1,5 @@
 /**
- * @lowcode-expr/server 公共类型面（§7.6.1 规则 7 / §19 第四阶段「服务端运行时」）。
+ * @lc-expr/server 公共类型面（§7.6.1 规则 7 / §19 第四阶段「服务端运行时」）。
  *
  * 服务端运行时是 Node / 流程服务端的 in-process 参考实现：每个租户装配一台独立引擎
  * （policy / registry / scope / 编译与结果缓存全部按租户隔离），对外只暴露「请求 → 结构化响应」
@@ -21,7 +21,7 @@ import type {
   SecurityPolicy,
   SecurityPolicySnapshot,
   TypeRef,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 
 /** 单个租户的运行时装配（每项对应一台独立引擎；tenantId 必须全局唯一）。 */
 export interface TenantRuntimeConfig {

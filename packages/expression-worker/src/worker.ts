@@ -21,14 +21,14 @@
 import type {
   CompiledExpression, ExecutionLimits, ExpressionError, ExpressionValue, ProviderRead,
   ScopeProvider, SecurityPolicySnapshot, TypeRef,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 import {
   COMPILER_VERSION, CORE_VERSION, RUNTIME_VERSION, ENGINE_BASELINE, EngineConfigError,
   canonicalBytes, contextFingerprintOf, createExpressionEngine, makeError, newAbortController,
   policySnapshotFingerprint, validateValue,
-} from '@lowcode-expr/core';
-import type { ExpressionEngine } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
+} from '@lc-expr/core';
+import type { ExpressionEngine } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
 import type { WorkerChannel, WorkerMessage } from './protocol';
 import { checkInboundValue } from './inbound';
 

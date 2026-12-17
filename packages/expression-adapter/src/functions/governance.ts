@@ -16,8 +16,8 @@
  * 七态与 ExpressionDefinition.status 五值的投影冻结在 DEFINITION_STATUS_PROJECTION，
  * 两套枚举不得各自扩展（新增状态必须同时改两处）。
  */
-import type { ExpressionError, ExpressionValue, FunctionDefinition, Result } from '@lowcode-expr/core';
-import { createRegistryBuilder, err, makeError, ok } from '@lowcode-expr/core';
+import type { ExpressionError, ExpressionValue, FunctionDefinition, Result } from '@lc-expr/core';
+import { createRegistryBuilder, err, makeError, ok } from '@lc-expr/core';
 import type { ExpressionDefinitionStatus } from '../config/definition';
 import type { ExpressionStore } from '../config/store';
 

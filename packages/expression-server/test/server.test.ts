@@ -3,8 +3,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServerRuntime } from '@lowcode-expr/server';
-import type { ServerAuditEntry, ServerEvalRequest } from '@lowcode-expr/server';
+import { createServerRuntime } from '@lc-expr/server';
+import type { ServerAuditEntry, ServerEvalRequest } from '@lc-expr/server';
 import {
   makeAsyncRegistry, makeGrant, makePolicy, makeTenantConfig,
 } from './helpers';

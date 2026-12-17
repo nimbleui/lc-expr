@@ -1,9 +1,9 @@
 {
-  "name": "@lowcode-expr/adapter",
+  "name": "@lc-expr/adapter",
   "version": "0.1.0",
   "description": "平台上下文适配层（§15）：页面/组件/事件/API/表单装配与 §14 配置模型、§11.5 扩展治理",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "dependencies": { "@lowcode-expr/core": "0.4.0" },
-  "devDependencies": { "@lowcode-expr/functions": "0.1.0", "@lowcode-expr/server": "0.1.0" }
+  "dependencies": { "@lc-expr/core": "0.4.0" },
+  "devDependencies": { "@lc-expr/functions": "0.1.0", "@lc-expr/server": "0.1.0" }
 }

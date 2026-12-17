@@ -14,12 +14,12 @@
 import type {
   CapabilityGrant, CompiledExpression, ExecutionLimits, ExecutionStats, ExpressionError, ExpressionValue,
   Result, ScopeProvider, SecurityPolicy, SecurityPolicySnapshot, TypeRef,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 import {
   COMPILER_VERSION, CORE_VERSION, RUNTIME_VERSION, ENGINE_BASELINE, ALL_ERROR_CODES,
   canonicalBytes, contextFingerprintOf, effectiveLimits, freezePolicySnapshot, makeError, serializeAst,
-} from '@lowcode-expr/core';
-import type { ExpressionEngine } from '@lowcode-expr/core';
+} from '@lc-expr/core';
+import type { ExpressionEngine } from '@lc-expr/core';
 import type { WorkerChannel, WorkerMessage } from './protocol';
 import { checkInboundError, checkInboundStats, checkInboundValue } from './inbound';
 

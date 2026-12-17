@@ -10,7 +10,7 @@
  *  - 不绑定 HTTP 框架：传输层由宿主把请求体映射为 ServerEvalRequest 并调用 evaluate/evaluateAsync；
  *    tenantId 必须来自可信平台上下文（§7.7），本层不解析任何 DSL 声明的租户。
  */
-import { ALL_PROFILES, createExpressionEngine, makeError, sha256Hex } from '@lowcode-expr/core';
+import { ALL_PROFILES, createExpressionEngine, makeError, sha256Hex } from '@lc-expr/core';
 import type {
   CapabilityGrant,
   CompiledExpression,
@@ -25,7 +25,7 @@ import type {
   Result,
   ScopeProvider,
   TypeRef,
-} from '@lowcode-expr/core';
+} from '@lc-expr/core';
 import type {
   ServerAuditEntry, ServerAuditOptions, ServerEvalRequest, ServerEvalResponse, ServerEvalStatus,
   ServerRuntime, ServerRuntimeOptions, TenantRuntimeConfig, ExecutionObservation, RuntimeMetrics,

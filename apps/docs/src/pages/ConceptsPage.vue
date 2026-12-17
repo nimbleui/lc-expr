@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PROFILE_BASELINES } from '@lowcode-expr/core';
+import { PROFILE_BASELINES } from '@lc-expr/core';
 import CodeBlock from '../components/CodeBlock.vue';
 
 const profileRows = Object.entries(PROFILE_BASELINES).map(([name, b]) => ({
@@ -21,7 +21,7 @@ const profileNotes: Record<string, string> = {
   'async-read': '受控异步读取，仅允许 async 函数与 await',
 };
 
-const customFn = `import { createRegistryBuilder } from '@lowcode-expr/core';
+const customFn = `import { createRegistryBuilder } from '@lc-expr/core';
 
 const builder = createRegistryBuilder();
 
@@ -46,7 +46,7 @@ if (!res.ok) console.error(res.error.code); // 注册返回 Result，不抛异�
 // 把自定义函数并入标准函数，冻结成快照交给引擎
 const registry = registerStandardFunctions().extend(builder).buildSnapshot();`;
 
-const scopeSnapshot = `import { snapshotProvider } from '@lowcode-expr/core';
+const scopeSnapshot = `import { snapshotProvider } from '@lc-expr/core';
 
 const scope = snapshotProvider({
   values: {
@@ -57,7 +57,7 @@ const scope = snapshotProvider({
   versions: { page: 1, form: 1, env: 1 }, // 命名空间级版本，用于失效与缓存
 });`;
 
-const scopeLazy = `import { lazyProvider } from '@lowcode-expr/core';
+const scopeLazy = `import { lazyProvider } from '@lc-expr/core';
 
 const scope = lazyProvider({
   namespaces: ['page', 'form', 'env'],        // 装配期冻结，运行期不可增删

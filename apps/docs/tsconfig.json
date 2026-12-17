@@ -13,8 +13,8 @@
     "allowSyntheticDefaultImports": true,
     "types": ["vite/client"],
     "paths": {
-      "@lowcode-expr/core": ["../../packages/expression-core/src/index.ts"],
-      "@lowcode-expr/functions": ["../../packages/expression-functions/src/index.ts"]
+      "@lc-expr/core": ["../../packages/expression-core/src/index.ts"],
+      "@lc-expr/functions": ["../../packages/expression-functions/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]

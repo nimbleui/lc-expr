@@ -1,13 +1,13 @@
 /**
  * 服务端运行时测试共用装配：带 Schema 的 page / form 上下文、标准函数库、策略与 grant。
  */
-import { lazyProvider } from '@lowcode-expr/core';
+import { lazyProvider } from '@lc-expr/core';
 import type {
   CapabilityGrant, ExpressionValue, FunctionDefinition, FunctionRegistrySnapshot, ProviderRead,
   SecurityPolicy, TypeRef,
-} from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
-import type { TenantRuntimeConfig } from '@lowcode-expr/server';
+} from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
+import type { TenantRuntimeConfig } from '@lc-expr/server';
 
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };
 const STRING: TypeRef = { kind: 'primitive', name: 'string' };

@@ -5,8 +5,8 @@
  * §3.4 六档内；maxCompletionItems 必须为正整数。编辑器不创建也不销毁 engine——它复用宿主同一套
  * policy / registry / scope / languageVersion，保证"编辑器里看到的诊断"与"保存后编译的结果"同源。
  */
-import { ALL_PROFILES } from '@lowcode-expr/core';
-import type { ExpressionProfile } from '@lowcode-expr/core';
+import { ALL_PROFILES } from '@lc-expr/core';
+import type { ExpressionProfile } from '@lc-expr/core';
 import type { EditorModel, ExpressionEditor, ExpressionEditorOptions } from './types';
 import { highlightSource } from './editor/highlight';
 import { completeAt } from './completion/completion';

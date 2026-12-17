@@ -4,10 +4,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createExpressionEngine, snapshotProvider } from '@lowcode-expr/core';
-import type { DependencyDescriptor, SecurityPolicy } from '@lowcode-expr/core';
-import { registerStandardFunctions } from '@lowcode-expr/functions';
-import { createDependencyGraph } from '@lowcode-expr/adapter';
+import { createExpressionEngine, snapshotProvider } from '@lc-expr/core';
+import type { DependencyDescriptor, SecurityPolicy } from '@lc-expr/core';
+import { registerStandardFunctions } from '@lc-expr/functions';
+import { createDependencyGraph } from '@lc-expr/adapter';
 
 const dep = (namespace: string, path: (string | number)[], dynamic = false): DependencyDescriptor =>
   ({ namespace, path, dynamic, access: 'read' });

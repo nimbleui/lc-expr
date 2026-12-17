@@ -15,11 +15,11 @@
  * - 不识别 Proxy——§7.2.1 项 7 的响应式剥离靠本模块的深拷贝合并完成，宿主若交来带自定义
  *   原型的对象，normalizeContextValue 会整棵拒绝（fail-closed，不做部分放行）。
  */
-import type { ExpressionValue, ScopeSnapshot } from '@lowcode-expr/core';
+import type { ExpressionValue, ScopeSnapshot } from '@lc-expr/core';
 import {
   makeError, normalizeContextValue, PROFILE_BASELINES, RESERVED_NAMESPACES,
-} from '@lowcode-expr/core';
-import type { ExecutionLimits, FunctionRegistrySnapshot } from '@lowcode-expr/core';
+} from '@lc-expr/core';
+import type { ExecutionLimits, FunctionRegistrySnapshot } from '@lc-expr/core';
 
 /**
  * §5.4 规则 8 保留的五层数据来源，按「远 → 近」排序即覆盖优先级（后者覆盖前者）。

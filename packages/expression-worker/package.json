@@ -1,8 +1,8 @@
 {
-  "name": "@lowcode-expr/worker",
+  "name": "@lc-expr/worker",
   "version": "0.1.0",
   "description": "隔离计算（§7.6.1）：v1 消息信封、版本握手、入站复校、字节上限、RPC 代理",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "dependencies": { "@lowcode-expr/core": "0.4.0", "@lowcode-expr/functions": "0.1.0" }
+  "dependencies": { "@lc-expr/core": "0.4.0", "@lc-expr/functions": "0.1.0" }
 }

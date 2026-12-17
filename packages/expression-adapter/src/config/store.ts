@@ -10,8 +10,8 @@
  * 异步批量落盘，禁止成功路径同步写库——采样与批量策略归宿主，本存储只提供追加面，
  * 不替宿主决定哪条该记（recordAudit 无条件追加，调用方按 D.5 过滤）。
  */
-import type { DependencyDescriptor, ExpressionProfile, Result } from '@lowcode-expr/core';
-import { err, makeError, ok } from '@lowcode-expr/core';
+import type { DependencyDescriptor, ExpressionProfile, Result } from '@lc-expr/core';
+import { err, makeError, ok } from '@lc-expr/core';
 import type { ExpressionDefinition, ExpressionDefinitionStatus } from './definition';
 import { validateExpressionDefinition } from './definition';
 import type { RevisionDiff } from './history';
