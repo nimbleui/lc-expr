@@ -20,7 +20,8 @@ export { makeDiagnostic, makeError, EngineConfigError } from './errors/diagnosti
 export type {
   ExpressionNode, BaseNode, NodeKind, LiteralNode, IdentifierNode, ArrayNode, ObjectNode,
   ObjectPropertyNode, MemberNode, CallNode, UnaryNode, BinaryNode, ConditionalNode,
-  ArrowFunctionNode, TemplateNode, PipeNode, PipeStage, AwaitNode, StaticKeyRecord, NodePath,
+  ArrowFunctionNode, LetNode, VarNode, AssignNode, SeqNode, WhileNode, TryNode, ThrowNode,
+  TemplateNode, PipeNode, PipeStage, AwaitNode, StaticKeyRecord, NodePath,
 } from './ast/nodes';
 export { ALL_NODE_KINDS } from './ast/nodes';
 export { childrenOf, countNodes, astDepth, preorder, nodePathOf } from './ast/children';

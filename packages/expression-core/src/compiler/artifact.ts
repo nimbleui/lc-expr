@@ -23,11 +23,19 @@ import type { DependencyDescriptor } from '../dependency/tracker';
  * 运行期新增 Let 求值、闭包句柄与闭包调用通道，新写法可得出结果（旧写法结果不变）⇒
  * runtimeVersion 按 §14.1「任一表达式的结果可能变化」升位 1.1.0；公共类型面新增导出
  * `LetNode` 与 `NodeKind` 成员 ⇒ coreApiVersion 1.2.0；包发布版本聚合升位 coreVersion 0.3.0。
+ * 1.3.0（let 可变绑定、块语句/return、while 循环、throw/try/catch、递归函数与函数值属性协议）：
+ * 语法面新增 `let` 声明、赋值表达式、块 `{ ...; return ... }`、`while`、`try/catch`、`throw`；
+ * AST 新增 6 种节点（Var/Assign/Seq/While/Try/Throw，NodeKind 共 20 种）；编译结论变化——
+ * 对不可变绑定赋值报 UNSPECIFIED_SEMANTICS、赋值类型不符报 TYPE_MISMATCH、函数值属性协议仅放行
+ * length/name ⇒ 按 §14.1 取 Minor 升 compilerVersion 1.3.0；运行期新增 6 节点求值、DslThrow 信号与
+ * 函数值属性访问，新写法可得出结果（旧写法结果不变）⇒ runtimeVersion 升位 1.2.0；公共类型面新增
+ * 7 个节点类型导出（含 1.2.0 的 LetNode）与 accessorGet 可选解析器参数 ⇒ coreApiVersion 1.3.0；
+ * 包发布版本聚合升位 coreVersion 0.4.0。
  */
-export const COMPILER_VERSION = '1.2.0';
-export const RUNTIME_VERSION = '1.1.0';
-export const CORE_API_VERSION = '1.2.0';
-export const CORE_VERSION = '0.3.0';
+export const COMPILER_VERSION = '1.3.0';
+export const RUNTIME_VERSION = '1.2.0';
+export const CORE_API_VERSION = '1.3.0';
+export const CORE_VERSION = '0.4.0';
 
 export type PurityReasonCode = 'function' | 'async' | 'dynamic-path' | 'lambda' | 'unversioned-scope' | 'profile-async';
 

@@ -86,7 +86,7 @@ test('validate/analyze 复用缓存但不计 hits/misses（计数口径只覆盖
 // ---------- T2-CACHE-05：键构成机器判 + 语义版本单变 ----------
 
 const KEY_PARTS = {
-  sourceHash: 'h', languageVersion: '1.0', compilerVersion: '1.2.0', runtimeVersion: '1.1.0',
+  sourceHash: 'h', languageVersion: '1.0', compilerVersion: '1.3.0', runtimeVersion: '1.2.0',
   profile: 'transform' as const, registryFingerprint: 'rf', policyFingerprint: 'pf', contextFingerprint: 'cf',
 };
 

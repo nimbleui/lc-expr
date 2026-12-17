@@ -61,6 +61,19 @@ export function childrenOf(node: ExpressionNode): ExpressionNode[] {
     case 'Let':
       // 求值序：先 value 后 body（与附录 A.8 同源）；name 是标量绑定名，不进子节点序列
       return [node.value, node.body];
+    case 'Var':
+      // 与 Let 同构：先 value 后 body；name 是标量绑定名
+      return [node.value, node.body];
+    case 'Assign':
+      return [node.value];
+    case 'Seq':
+      return [node.first, node.second];
+    case 'While':
+      return [node.test, node.body];
+    case 'Try':
+      return [node.body, node.handler];
+    case 'Throw':
+      return [node.value];
     case 'Template': {
       const out: ExpressionNode[] = [];
       for (const part of node.parts) {

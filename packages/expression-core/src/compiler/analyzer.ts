@@ -815,6 +815,12 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
      */
     paramTypes: Map<string, TypeRef>;
     /**
+     * 本层中允许被 Assign 重赋值的绑定名集合（1.3.0）。只有 `let` 声明（Var 节点）登记进本集合；
+     * const 绑定（Let）、箭头形参、catch 绑定都是不可变的，对其赋值在 Assign 分支报
+     * UNSPECIFIED_SEMANTICS（semantic，route='construct'）。空集合表示本层无任何可变绑定。
+     */
+    mutables: ReadonlySet<string>;
+    /**
      * 本层是否在 lambda 体内。实际只有两个取值：analyze 建的根层为 false，walkCall 为箭头体新建的层恒为 true，
      * 没有第三态，也不随遍历位置变化。
      * 判定方式是顺序扫整条栈（命中任一层即停），所以它的语义是"绑定链上存在 lambda 层"而非"当前层是 lambda"，
@@ -840,10 +846,34 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
    *          可区分，调用方据此决定走命名空间判定还是局部判定
    */
   function lookupParam(name: string, scopes: Scope[]): TypeRef | null {
+    const b = lookupBinding(name, scopes);
+    return b ? b.type : null;
+  }
+
+  /**
+   * 沿作用域栈查找绑定及其可变性（1.3.0）：自内向外扫，命中即返回最近一层的记录。
+   * Assign 节点用它判定目标是否可变（mutables 集合），其余读取路径仍走 lookupParam。
+   * 未命中返回 null（与「类型为 unknown」可区分）。
+   */
+  function lookupBinding(name: string, scopes: Scope[]): { type: TypeRef; mutable: boolean } | null {
     for (let i = scopes.length - 1; i >= 0; i--) {
-      if (scopes[i].params.includes(name)) return scopes[i].paramTypes.get(name) ?? UNKNOWN;
+      if (scopes[i].params.includes(name)) {
+        return { type: scopes[i].paramTypes.get(name) ?? UNKNOWN, mutable: scopes[i].mutables.has(name) };
+      }
     }
     return null;
+  }
+
+  /**
+   * 绑定名遮蔽检查（1.3.0 从 Let 分支提取，供 Let/Var/Try 共用）：§4.2.2 三条——禁与命名空间同名、
+   * 禁与任一层已绑定名同名（含 NFKC/大小写折叠冲突），命中报 SEM_AMBIGUOUS_BINDING。
+   */
+  function checkBindingName(name: string, span: ExpressionNode['span'], scopes: Scope[], kindLabel: string): void {
+    const folded = name.normalize('NFKC').toLowerCase();
+    const shadows = scopes.some(s => s.params.some(p => p.normalize('NFKC').toLowerCase() === folded));
+    if (registered.has(name) || shadows) {
+      diag('SEM_AMBIGUOUS_BINDING', 'semantic', `${kindLabel} binding shadows a namespace or outer binding`, span, { name });
+    }
   }
 
   /**
@@ -903,7 +933,7 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
     checkArrowParams(node, scopes);
     const paramTypes = new Map<string, TypeRef>();
     node.params.forEach(p => paramTypes.set(p, UNKNOWN));
-    const bodyScope: Scope = { params: node.params, paramTypes, inLambda: true };
+    const bodyScope: Scope = { params: node.params, paramTypes, mutables: new Set<string>(), inLambda: true };
     const bodyType = walk(node.body, [...scopes, bodyScope]);
     propagateLambdaPurity(node);
     const returns = bodyType.kind === 'union' ? UNKNOWN : bodyType;
@@ -1145,6 +1175,18 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
             const p = local.properties[key];
             if (p) return p.type;
           }
+          // 函数值属性协议（1.3.0）：仅 length（形参个数 number）与 name（绑定名 string）两枚只读属性；
+          // 其余静态键是 A.5 未定义的访问组合 → UNSPECIFIED_SEMANTICS（type 阶段，route='access'）
+          if (!node.computed && local.kind === 'function') {
+            const key = (node.property as {
+              kind: 'StaticKey';
+              value: string
+            }).value;
+            if (key === 'length') return NUMBER;
+            if (key === 'name') return STRING;
+            unspecified('access', node, local, null, 'type');
+            return UNKNOWN;
+          }
           return UNKNOWN;
         }
         // 静态可定的非法成员访问（A.5 未定义组合）：对原始类型取属性
@@ -1178,19 +1220,101 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
         // lambda 参数位仍由 walkCall 先行吃掉（对账 LambdaSpec 的 arity 与返回类型）。
         return walkArrowValue(node, scopes);
       case 'Let': {
-        // 声明表达式（1.2.0）：先分析 value（绑定此时尚不可见，故不能自引用），再在扩展作用域里分析 body。
-        // 遮蔽规则与箭头形参同源（§4.2.2）：禁与命名空间同名、禁与任一层已绑定名同名（含 caseFold 冲突）。
-        const valueType = walk(node.value, scopes);
-        const folded = node.name.normalize('NFKC').toLowerCase();
-        const shadows = scopes.some(s => s.params.some(p => p.normalize('NFKC').toLowerCase() === folded));
-        if (registered.has(node.name) || shadows) {
-          diag('SEM_AMBIGUOUS_BINDING', 'semantic', 'const binding shadows a namespace or outer binding', node.span, { name: node.name });
-        }
+        // 声明表达式（1.2.0）：先分析 value，再在扩展作用域里分析 body。
+        // 1.3.0：value 为箭头字面量时允许自引用（递归函数）——在 value 侧预置一层 UNKNOWN 占位绑定，
+        // 使 `const f = x => f(x - 1)` 的 f 在体内解析到占位类型；其余形态仍不可自引用。
+        const top = scopes[scopes.length - 1];
+        const selfScope: Scope[] = node.value.kind === 'ArrowFunction'
+          ? [{ params: [node.name], paramTypes: new Map([[node.name, UNKNOWN]]), mutables: new Set<string>(), inLambda: top.inLambda }]
+          : [];
+        const valueType = walk(node.value, [...scopes, ...selfScope]);
+        checkBindingName(node.name, node.span, scopes, 'const');
         const paramTypes = new Map<string, TypeRef>();
         paramTypes.set(node.name, valueType);
-        const top = scopes[scopes.length - 1];
-        const bindingScope: Scope = { params: [node.name], paramTypes, inLambda: top.inLambda };
+        const bindingScope: Scope = { params: [node.name], paramTypes, mutables: new Set<string>(), inLambda: top.inLambda };
         return walk(node.body, [...scopes, bindingScope]);
+      }
+      case 'Var': {
+        // 可变声明表达式（1.3.0）：与 Let 同构，差别是绑定登记进 mutables（允许 Assign 重赋值）。
+        // 初值类型为 null/undefined 时绑定类型记 unknown：避免 `let x = null; x = 1` 这类常见写法被误报类型不符。
+        const top = scopes[scopes.length - 1];
+        const selfScope: Scope[] = node.value.kind === 'ArrowFunction'
+          ? [{ params: [node.name], paramTypes: new Map([[node.name, UNKNOWN]]), mutables: new Set<string>(), inLambda: top.inLambda }]
+          : [];
+        const valueType = walk(node.value, [...scopes, ...selfScope]);
+        checkBindingName(node.name, node.span, scopes, 'let');
+        const bindingType = valueType.kind === 'primitive' && (valueType.name === 'null' || valueType.name === 'undefined')
+          ? UNKNOWN : valueType;
+        const paramTypes = new Map<string, TypeRef>();
+        paramTypes.set(node.name, bindingType);
+        const bindingScope: Scope = { params: [node.name], paramTypes, mutables: new Set<string>([node.name]), inLambda: top.inLambda };
+        return walk(node.body, [...scopes, bindingScope]);
+      }
+      case 'Assign': {
+        // 赋值表达式（1.3.0）：先分析右值，再解析目标绑定。
+        // 未解析目标沿用 Identifier 分支的未知名判定；不可变绑定（const/形参/catch 绑定）报
+        // UNSPECIFIED_SEMANTICS（semantic，route='construct'，construct='Assign'，basis='static'）；
+        // 可变绑定做保守可赋值检查：两侧均静态可定且不兼容 → TYPE_MISMATCH（span 归右值 badOperand）。
+        const valueType = walk(node.value, scopes);
+        const binding = lookupBinding(node.name, scopes);
+        if (!binding) {
+          if (!reportedUnknownRoots.has(node.name)) {
+            reportedUnknownRoots.add(node.name);
+            if (registered.has(node.name)) {
+              diag('SEM_UNKNOWN_IDENTIFIER', 'semantic', 'namespace root cannot be assigned', node.span, { hint: 'namespace-as-value', name: node.name });
+            } else {
+              const hint = fnByName.has(node.name) ? 'function-not-a-value' : 'not-a-namespace';
+              diag('SEM_UNKNOWN_IDENTIFIER', 'semantic', 'unresolved assignment target', node.span, { hint, name: node.name });
+            }
+          }
+          return valueType;
+        }
+        if (!binding.mutable) {
+          diag('UNSPECIFIED_SEMANTICS', 'semantic', 'assignment to immutable binding', node.span, {
+            route: 'construct',
+            leftType: staticTag(binding.type),
+            rightType: staticTag(valueType),
+            construct: 'Assign',
+            basis: 'static',
+          });
+          return valueType;
+        }
+        if (definitelyKnown(binding.type) && definitelyKnown(valueType) && !isAssignable(valueType, binding.type)) {
+          diag('TYPE_MISMATCH', 'type', 'assignment type incompatible with binding type', node.value.span, {
+            expected: binding.type.kind, actual: valueType.kind,
+          });
+        }
+        return valueType;
+      }
+      case 'Seq': {
+        // 语句序列（1.3.0）：先 first 后 second，类型取 second
+        walk(node.first, scopes);
+        return walk(node.second, scopes);
+      }
+      case 'While': {
+        // while 循环（1.3.0）：test 按 A.1 真值规则运行期判定；结果恒为 undefined
+        walk(node.test, scopes);
+        walk(node.body, scopes);
+        return prim('undefined');
+      }
+      case 'Try': {
+        // try/catch（1.3.0）：两支都分析；catch 绑定为不可变局部绑定（类型 unknown，被抛值动态）
+        const bodyType = walk(node.body, scopes);
+        checkBindingName(node.catchName, node.span, scopes, 'catch');
+        const top = scopes[scopes.length - 1];
+        const catchScope: Scope = {
+          params: [node.catchName],
+          paramTypes: new Map([[node.catchName, UNKNOWN]]),
+          mutables: new Set<string>(),
+          inLambda: top.inLambda,
+        };
+        const handlerType = walk(node.handler, [...scopes, catchScope]);
+        return unionOf([bodyType, handlerType]);
+      }
+      case 'Throw': {
+        // throw（1.3.0）：值照常分析，类型记 unknown（不产出正常结果）
+        walk(node.value, scopes);
+        return UNKNOWN;
       }
       case 'Template': {
         for (const p of node.parts) {
@@ -1352,7 +1476,7 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
         checkArrowParams(arg, scopes);
         const paramTypes = new Map<string, TypeRef>();
         arg.params.forEach((p, j) => paramTypes.set(p, spec.argumentTypes[j] ?? UNKNOWN));
-        const bodyScope: Scope = { params: arg.params, paramTypes, inLambda: true };
+        const bodyScope: Scope = { params: arg.params, paramTypes, mutables: new Set<string>(), inLambda: true };
         const bodyType = walk(arg.body, [...scopes, bodyScope]);
         if (bodyType.kind !== 'unknown' && !isAssignable(bodyType, spec.returns)) {
           diag('TYPE_MISMATCH', 'type', 'lambda body type incompatible with declaration', arg.body.span, { expected: spec.returns.kind, actual: bodyType.kind });
@@ -1568,7 +1692,7 @@ export function analyze(input: AnalysisInput): AnalysisOutput {
 
   // ---------- 执行 ----------
 
-  const rootScope: Scope = { params: [], paramTypes: new Map(), inLambda: false };
+  const rootScope: Scope = { params: [], paramTypes: new Map(), mutables: new Set<string>(), inLambda: false };
   const inferredType = walk(ast, [rootScope]);
 
   // profile 结果约束（A.1 condition / §11.4 validator）

@@ -61,6 +61,15 @@ export interface InterpreterDeps {
 type Eval = Generator<Promise<ExpressionValue>, ReadResult, ExpressionValue>;
 
 /**
+ * DSL 级 throw 信号（1.3.0）：携带 Throw 节点求值出的值，由最近的 Try 节点捕获。
+ * 刻意不是 ExpressionError——引擎自身的拒绝（越权、除零、预算超限等）不可被表达式 try/catch 吞掉；
+ * evalNode 的 catch 对 DslThrow 原样放行，只有 Try 的 handler 与驱动收口（转 RUNTIME_ERROR）处理它。
+ */
+class DslThrow {
+  constructor(readonly value: ExpressionValue) {}
+}
+
+/**
  * 一个标识符在当前作用域里的绑定（§5.1 求值状态的最小载体）：值加它的出处。
  * §5.4 规则 8 废除"parent 链 + 可变 Map"的旧 Scope 模型后，运行期只剩这一种绑定记录，
  * 绑定面也只有箭头函数参数（§5.4.1 步骤 1）；Env 就是它的分层数组，层由 lambda 投递时压入（§6.5 规则 1）。
@@ -81,6 +90,11 @@ interface Binding {
    * 与 value 的 missing 折叠无关：取到 undefined 的 Provider 读取照样带非 null 出处，二者不可互推。
    */
   origin: Origin | null;
+  /**
+   * 绑定是否可变（1.3.0）：只有 `let` 声明（Var 节点）写 true，const/箭头形参/闭包形参/catch 绑定写 false。
+   * Assign 求值只改写 mutable=true 的 Binding（原地更新 value/origin，闭包捕获同一 Map 故可见）；不可变绑定报 UNSPECIFIED_SEMANTICS。
+   */
+  mutable: boolean;
 }
 type Env = Map<string, Binding>[];
 
@@ -139,6 +153,11 @@ interface LambdaBinding {
    * 且与箭头有直接实参关系的最内层构造，比"整表达式根"更有定位力。
    */
   hostNodeId: NodeId;
+  /**
+   * 函数值的显示名（1.3.0，属性协议 `f.name`）：箭头求值时为空串，首次经 const/let 绑定到标识符时写入绑定名
+   * （`const f = x => x; f.name === 'f'`）；匿名立即调用 `(x => x).name` 为空串。同一句柄别名绑定时保留首个名字。
+   */
+  displayName: string;
 }
 
 const factory = createSafeValueFactory();
@@ -428,6 +447,55 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
   }
 
   /**
+   * 定位绑定所在的层与 Binding 本体（1.3.0）：Assign 需要原地改写可变绑定（替换该层 Map 里的项），
+   * 闭包捕获的是同一张 Map，因此改写对已捕获的外层闭包可见。查找序与 lookup 一致（自内向外）。
+   *
+   * @param name 赋值目标标识符名
+   * @param env 当前作用域栈
+   * @returns 命中时给出所在层 Map 与 Binding；未命中返回 null（由 Assign 报 UNSPECIFIED_SEMANTICS）
+   */
+  function findBinding(name: string, env: Env): { scope: Map<string, Binding>; binding: Binding } | null {
+    for (let i = env.length - 1; i >= 0; i--) {
+      const b = env[i].get(name);
+      if (b) return { scope: env[i], binding: b };
+    }
+    return null;
+  }
+
+  /**
+   * 函数值绑定命名（1.3.0，属性协议 `f.name`）：const/let 声明或赋值把闭包句柄绑到标识符时，
+   * 若句柄尚无显示名则写入该标识符名；同一句柄别名绑定时保留首个名字（`const f = x => x; f.name === 'f'`，
+   * 匿名立即调用 `(x => x).name === ''`）。
+   *
+   * @param v 被绑定的值（多数为普通值，函数值时为闭包句柄）
+   * @param name 绑定到的标识符名
+   * @returns 原值 v（就地写 displayName，不复制、不改值域）
+   */
+  function nameFunctionValue(v: ExpressionValue, name: string): ExpressionValue {
+    if (typeof v === 'object' && v !== null && brandHandle in v) {
+      const b = lambdaBindings.get(v as unknown as LambdaHandle);
+      if (b && b.displayName === '') b.displayName = name;
+    }
+    return v;
+  }
+
+  /**
+   * 函数值属性协议（1.3.0）：只读 `length`（形参个数）与 `name`（绑定显示名），其余键返回 null 由 accessor 拒绝。
+   * 句柄不在 lambdaBindings 里（伪造或跨执行复用）同样返回 null。
+   *
+   * @param target 带品牌 Symbol 的函数值句柄
+   * @param key 已过危险键判定的字符串属性名
+   * @returns 命中协议属性时给出值（number / string）；未命中返回 null（accessor 据此报 UNSPECIFIED_SEMANTICS）
+   */
+  function functionProperty(target: object, key: string): ExpressionValue | null {
+    const b = lambdaBindings.get(target as LambdaHandle);
+    if (!b) return null;
+    if (key === 'length') return b.node.params.length;
+    if (key === 'name') return b.displayName;
+    return null;
+  }
+
+  /**
    * §5.4 规则 4（F-60）的折叠前置：把 `page.user.role` 这类**纯静态**成员链拆成
    * 「停住的那个根节点」+ 一串自根向叶排列的键名，供 evalMember 凑成**一次**最深路径 read。
    * 折叠是计费、授权、依赖记录三处口径的唯一单元（maxContextReads 按它计、§7.5 pattern 按它匹配、
@@ -524,6 +592,9 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
       out = yield* evalSemantics(node, env);
     } catch (x) {
       evalDepth--;
+      // DSL 级 throw 是表达式信号（1.3.0），不是引擎拒绝：原样上抛给最近的 Try 或驱动收口，
+      // 不归因、不写 deny 事件（否则内层每个节点都会把同一次 throw 记成一次引擎错误）
+      if (x instanceof DslThrow) throw x;
       const e = bindError(toExpressionError(x, ctx, node), node);
       if (e.code === 'ACCESS_DENIED' || e.code === 'UNSAFE_PROPERTY') {
         // rule 取拒绝构造点写下的判定层标识（DenyRule），不在这里按 details 反推：
@@ -637,14 +708,77 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
         // 1.2.0：函数成为一等值——值位置的箭头求值为闭包句柄（spec=null），可被 const 绑定、
         // 作实参传递、作返回值；lambda 参数位仍由 evalCall 在实参投递时物化成带 spec 的句柄（不经本分支）。
         return { value: makeLambdaHandle(node, env, null, null, 0, node.id) as unknown as ExpressionValue, origin: null };
-      case 'Let': {
-        // 声明表达式：先求 value（此时绑定尚不可见，不能自引用），再把结果绑定进新作用域层求 body。
+      case 'Let':
+      case 'Var': {
+        // 声明表达式（1.2.0 const / 1.3.0 let）：先求 value，再把结果绑定进新作用域层求 body。
         // origin 随值一起入绑定：`const u = page.user; u.name` 的成员访问会续接 page.user.name 这条
         // 授权/依赖路径（与 lambda 参数绑定同口径，避免绕开字段级 Capability 判定）。
-        const bound = yield* evalNode(node.value, env);
+        // 1.3.0 递归：value 为箭头字面量时先在 scope 里占位再求值，使闭包捕获的环境已含自身
+        // （`const f = x => x <= 1 ? 1 : x * f(x - 1)`）；回填绑定后体内 lookup 命中真实句柄。
+        // mutable 仅 let（Var）为 true，const 为 false（Assign 据此判定可否改写）。
+        const mutable = node.kind === 'Var';
         const scope = new Map<string, Binding>();
-        scope.set(node.name, { value: bound.value, origin: bound.origin });
+        if (node.value.kind === 'ArrowFunction') {
+          scope.set(node.name, { value: undefined, origin: null, mutable });
+          const bound = yield* evalNode(node.value, [...env, scope]);
+          const value = nameFunctionValue(bound.value, node.name);
+          scope.set(node.name, { value, origin: bound.origin, mutable });
+          return yield* evalNode(node.body, [...env, scope]);
+        }
+        const bound = yield* evalNode(node.value, env);
+        const value = nameFunctionValue(bound.value, node.name);
+        scope.set(node.name, { value, origin: bound.origin, mutable });
         return yield* evalNode(node.body, [...env, scope]);
+      }
+      case 'Assign': {
+        // 赋值表达式（1.3.0）：先求右值，再定位目标绑定。
+        // 只有 let 绑定（mutable=true）可被赋值；对不可变绑定或未解析目标报 UNSPECIFIED_SEMANTICS
+        // （execute 通道，route='construct'，construct='Assign'，basis='dynamic'）。
+        // 原地替换该层 Map 里的 Binding 对象（不改字段），闭包捕获同一张 Map 故改写对其可见。
+        const rhs = yield* evalNode(node.value, env);
+        const slot = findBinding(node.name, env);
+        if (!slot || !slot.binding.mutable) {
+          throw makeError('UNSPECIFIED_SEMANTICS', 'execute', 'assignment to immutable or unresolved binding', {
+            span: node.span,
+            details: {
+              route: 'construct', leftType: 'none', rightType: valueTag(rhs.value),
+              construct: 'Assign', basis: 'dynamic',
+            },
+          });
+        }
+        const value = nameFunctionValue(rhs.value, node.name);
+        slot.scope.set(node.name, { value, origin: rhs.origin, mutable: true });
+        return { value, origin: rhs.origin };
+      }
+      case 'Seq':
+        // 语句序列（1.3.0）：先 first 后 second，丢弃 first 的值；first 中未捕获的 throw 照常中断
+        yield* evalNode(node.first, env);
+        return yield* evalNode(node.second, env);
+      case 'While': {
+        // while 循环（1.3.0）：test 经 A.1 真值判定；每轮 test 与 body 各过 evalNode 控制点，
+        // 步数/超时/取消/深度/授权约束照常生效（预算超限抛 EXECUTION_LIMIT），不存在绕开账本的循环。
+        for (;;) {
+          if (!toTruth((yield* evalNode(node.test, env)).value)) break;
+          yield* evalNode(node.body, env);
+        }
+        return { value: undefined, origin: null };
+      }
+      case 'Try': {
+        // try/catch（1.3.0）：只捕获 DSL 级 throw（DslThrow）；引擎自身拒绝（ExpressionError）与预算/取消
+        // 一律原样上抛，不被表达式 catch 吞掉。catch 绑定不可变、origin=null（被抛值是已物化值）。
+        try {
+          return yield* evalNode(node.body, env);
+        } catch (x) {
+          if (!(x instanceof DslThrow)) throw x;
+          const scope = new Map<string, Binding>();
+          scope.set(node.catchName, { value: x.value, origin: null, mutable: false });
+          return yield* evalNode(node.handler, [...env, scope]);
+        }
+      }
+      case 'Throw': {
+        // throw（1.3.0）：先求值再抛 DSL 信号；未捕获时由驱动收口转成 RUNTIME_ERROR
+        const v = (yield* evalNode(node.value, env)).value;
+        throw new DslThrow(v);
       }
       case 'Template': {
         let s = '';
@@ -769,7 +903,7 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
           let cur: ExpressionValue = b.value;
           for (let i = 0; i < keys.length; i++) {
             if (optional[i] && (cur === null || cur === undefined)) return { value: undefined, origin: null };
-            cur = accessorGet(cur, keys[i], ctx, node);
+            cur = accessorGet(cur, keys[i], ctx, node, functionProperty);
           }
           return { value: cur, origin: null };
         }
@@ -784,7 +918,7 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
         if (cur.origin) {
           cur = readContext(ctx, trace, node, cur.origin.namespace, [...cur.origin.path, keys[i]], false);
         } else {
-          cur = { value: accessorGet(cur.value, keys[i], ctx, node), origin: null };
+          cur = { value: accessorGet(cur.value, keys[i], ctx, node, functionProperty), origin: null };
         }
       }
       return cur;
@@ -810,7 +944,7 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
       }
       return readContext(ctx, trace, node, obj.origin.namespace, [...obj.origin.path, key], true);
     }
-    return { value: accessorGet(obj.value, key, ctx, node), origin: null };
+    return { value: accessorGet(obj.value, key, ctx, node, functionProperty), origin: null };
   }
 
   /**
@@ -952,7 +1086,7 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
    */
   function makeLambdaHandle(arrow: ArrowFunctionNode, env: Env, spec: LambdaSpec | null, collectionOrigin: Origin | null, itemParamIndex: number, hostNodeId: NodeId): LambdaHandle {
     const handle: LambdaHandle = { [brandHandle]: 'lambda', nodeId: arrow.id };
-    lambdaBindings.set(handle, { node: arrow, env, spec, collectionOrigin, itemParamIndex, hostNodeId });
+    lambdaBindings.set(handle, { node: arrow, env, spec, collectionOrigin, itemParamIndex, hostNodeId, displayName: '' });
     return handle;
   }
 
@@ -1015,7 +1149,7 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
           const origin = j === binding.itemParamIndex && binding.collectionOrigin
             ? { namespace: binding.collectionOrigin.namespace, path: [...binding.collectionOrigin.path, meta.index] }
             : null;
-          scope.set(p, { value: args[j], origin });
+          scope.set(p, { value: args[j], origin, mutable: false });
         });
         const gen = evalNode(binding.node.body, [...binding.env, scope]);
         const step = gen.next();
@@ -1024,6 +1158,14 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
         }
         return ok(step.value.value);
       } catch (x) {
+        if (x instanceof DslThrow) {
+          const e = bindError(makeError('RUNTIME_ERROR', 'execute', 'uncaught throw', {
+            details: { thrownType: valueTag(x.value) },
+          }), binding.node.body);
+          e.span = binding.node.body.span;
+          e.details = { ...e.details, callbackIndex: meta.index };
+          return err(e);
+        }
         const e = bindError(toExpressionError(x, ctx, binding.node.body), binding.node.body);
         e.span = binding.node.body.span; // §6.5 规则 6：span 指向箭头体
         e.details = { ...e.details, callbackIndex: meta.index };
@@ -1087,7 +1229,7 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
     }
     ctx.budget.consumeFunction(1);
     const scope = new Map<string, Binding>();
-    binding.node.params.forEach((p, j) => scope.set(p, { value: argValues[j], origin: null }));
+    binding.node.params.forEach((p, j) => scope.set(p, { value: argValues[j], origin: null, mutable: false }));
     return yield* evalNode(binding.node.body, [...binding.env, scope]);
   }
 
@@ -1378,7 +1520,12 @@ export function createInterpreter(expr: CompiledExpression, ctx: ExecutionContex
    * @returns err(已归因、已补 identity 与 span 的 ExpressionError)；永不抛、永不返回 ok
    */
   function fail(x: unknown): Result<ExpressionValue> {
-    const e = bindError(toExpressionError(x, ctx, expr.ast), expr.ast);
+    // 未捕获的 DSL throw（1.3.0）：收口为 RUNTIME_ERROR，details 只记被抛值的类型标签（不外泄原文）
+    const e = x instanceof DslThrow
+      ? bindError(makeError('RUNTIME_ERROR', 'execute', 'uncaught throw', {
+          span: expr.ast.span, details: { thrownType: valueTag(x.value) },
+        }), expr.ast)
+      : bindError(toExpressionError(x, ctx, expr.ast), expr.ast);
     trace.push({ kind: 'exit', nodeId: expr.ast.id, result: e.code === 'CANCELLED' || e.code === 'TIMEOUT' ? 'abort' : 'error', code: e.code });
     return err(e);
   }

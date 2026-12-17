@@ -236,6 +236,12 @@ export function serializeAst(node: ExpressionNode): unknown {
     case 'Conditional': return { ...base, test: serializeAst(node.test), consequent: serializeAst(node.consequent), alternate: serializeAst(node.alternate) };
     case 'ArrowFunction': return { ...base, params: [...node.params], body: serializeAst(node.body) };
     case 'Let': return { ...base, name: node.name, value: serializeAst(node.value), body: serializeAst(node.body) };
+    case 'Var': return { ...base, name: node.name, value: serializeAst(node.value), body: serializeAst(node.body) };
+    case 'Assign': return { ...base, name: node.name, value: serializeAst(node.value) };
+    case 'Seq': return { ...base, first: serializeAst(node.first), second: serializeAst(node.second) };
+    case 'While': return { ...base, test: serializeAst(node.test), body: serializeAst(node.body) };
+    case 'Try': return { ...base, catchName: node.catchName, body: serializeAst(node.body), handler: serializeAst(node.handler) };
+    case 'Throw': return { ...base, value: serializeAst(node.value) };
     case 'Template': return { ...base, parts: node.parts.map(encodePart) };
     case 'Pipe': return { ...base, input: serializeAst(node.input), stages: node.stages.map(serializeAst) };
     case 'Await': return { ...base, argument: serializeAst(node.argument) };

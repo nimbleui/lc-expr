@@ -57,6 +57,12 @@ export type ExpressionNode =
   | ConditionalNode
   | ArrowFunctionNode
   | LetNode
+  | VarNode
+  | AssignNode
+  | SeqNode
+  | WhileNode
+  | TryNode
+  | ThrowNode
   | TemplateNode
   | PipeNode
   | AwaitNode;
@@ -488,6 +494,96 @@ export interface LetNode extends BaseNode {
 }
 
 /**
+ * 可变声明表达式节点（1.3.0 新增，第十六种 kind）：`let name = value ; body` 的 AST 形态。
+ * 与 Let 同构（value 先求值、body 在扩展作用域里求值），差别只在绑定可变：body 内可通过 Assign 节点重赋值。
+ * 值侧默认不可见（与 Let 同口径禁止自引用）；唯一例外是 value 为箭头字面量时允许自引用（递归函数），
+ * 由 analyzer 与 interpreter 在 value 求值前先占位绑定实现。`let` 是上下文关键字（不进入 RESERVED_WORDS），
+ * 旧表达式中名为 let 的标识符不受影响。
+ */
+export interface VarNode extends BaseNode {
+  /** 判别式收窄为 'Var'。 */
+  kind: 'Var';
+  /** 绑定名（NFKC 规范化后的标识符文本），标量字段不进子节点序列。 */
+  name: string;
+  /** 绑定值表达式，第一个子节点。 */
+  value: ExpressionNode;
+  /** 续体表达式，第二个子节点；绑定对 body 可见且可重赋值。 */
+  body: ExpressionNode;
+}
+
+/**
+ * 赋值表达式节点（1.3.0 新增）：`name = value`，最低优先级（5）右结合。
+ * 目标只允许简单标识符（Parser 强制），语义层要求它解析到可变绑定（Var 声明）；
+ * 对 const/箭头形参/外层不可变绑定赋值报 UNSPECIFIED_SEMANTICS（semantic，route='construct'），
+ * 运行期兜底同码（execute）。赋值表达式求值为右值，并保留右值的 origin。
+ */
+export interface AssignNode extends BaseNode {
+  /** 判别式收窄为 'Assign'。 */
+  kind: 'Assign';
+  /** 赋值目标名（标量字段，不进子节点序列）。 */
+  name: string;
+  /** 右值表达式，本节点唯一子节点。 */
+  value: ExpressionNode;
+}
+
+/**
+ * 语句序列节点（1.3.0 新增）：`first ; second` 的块内序列化形态，值取 second。
+ * 块语句在 Parser 侧折叠为 Let/Var/Seq/While/Try/Throw 的组合：声明包住续体、表达式语句用 Seq 串起、
+ * `return expr` 直接作为块的值表达式。Seq 自身不做作用域扩展，仅按序求值并丢弃 first 的结果。
+ */
+export interface SeqNode extends BaseNode {
+  /** 判别式收窄为 'Seq'。 */
+  kind: 'Seq';
+  /** 先求值的语句表达式（结果丢弃），第一个子节点。 */
+  first: ExpressionNode;
+  /** 续体表达式，第二个子节点；其值即整个 Seq 的值。 */
+  second: ExpressionNode;
+}
+
+/**
+ * while 循环节点（1.3.0 新增）：`while (test) { statements }`。
+ * test 按 A.1 真值规则判定（与 Conditional 同口径），每次迭代先求 test 再求 body（结果丢弃）；
+ * 无返回值（undefined）。循环次数由执行期步数预算（consumeStep）与超时约束，无额外上限字段。
+ */
+export interface WhileNode extends BaseNode {
+  /** 判别式收窄为 'While'。 */
+  kind: 'While';
+  /** 循环条件表达式，第一个子节点。 */
+  test: ExpressionNode;
+  /** 循环体表达式（块语句折叠后的序列），第二个子节点；结果丢弃。 */
+  body: ExpressionNode;
+}
+
+/**
+ * try/catch 表达式节点（1.3.0 新增）：`try { ... } catch (e) { ... }`。
+ * 只捕获显式 Throw 节点抛出的 DSL 值信号（DslThrow），引擎自身的 ExpressionError（越权、除零等）
+ * 不在捕获范围内，避免安全拒绝被表达式吞掉。catchName 绑定被抛出的值（不可变，作用域限于 handler）。
+ * 结果类型取 body 与 handler 两支的并集。
+ */
+export interface TryNode extends BaseNode {
+  /** 判别式收窄为 'Try'。 */
+  kind: 'Try';
+  /** try 块表达式（通常是折叠后的块语句），第一个子节点。 */
+  body: ExpressionNode;
+  /** catch 绑定名（标量字段，不进子节点序列）。 */
+  catchName: string;
+  /** catch 块表达式，第二个子节点。 */
+  handler: ExpressionNode;
+}
+
+/**
+ * throw 表达式节点（1.3.0 新增）：`throw expr`。
+ * 求值 expr 后抛出携带该值的内部信号，由最近的 Try 捕获；未被捕获时在执行出口收口为 RUNTIME_ERROR
+ * （execute 阶段，details.thrownType 只记类型标签，不外泄被抛值原文）。
+ */
+export interface ThrowNode extends BaseNode {
+  /** 判别式收窄为 'Throw'。 */
+  kind: 'Throw';
+  /** 被抛出的值表达式，本节点唯一子节点。 */
+  value: ExpressionNode;
+}
+
+/**
  * 模板字面量节点（§4.4）：parseTemplate 的产物，词法层已把整枚模板含槽收成单 Token（§4.2.4）。
  * parts 是 Text/Expression 两态包装的结构记录数组，载体形态 'parts'：包装层不进 childrenOf、
  * 既不计节点也不计深度，故 §4.4.3 样例 `${a}${b}` 共 3 个节点（Template + 两个 Identifier）。
@@ -635,12 +731,14 @@ export interface AwaitNode extends BaseNode {
 export type NodeKind =
   | 'Literal' | 'Identifier' | 'Array' | 'Object' | 'Member'
   | 'Call' | 'Unary' | 'Binary' | 'Conditional'
-  | 'ArrowFunction' | 'Let' | 'Template' | 'Pipe' | 'Await';
+  | 'ArrowFunction' | 'Let' | 'Var' | 'Assign' | 'Seq' | 'While' | 'Try' | 'Throw'
+  | 'Template' | 'Pipe' | 'Await';
 
 export const ALL_NODE_KINDS: readonly NodeKind[] = [
   'Literal', 'Identifier', 'Array', 'Object', 'Member',
   'Call', 'Unary', 'Binary', 'Conditional',
-  'ArrowFunction', 'Let', 'Template', 'Pipe', 'Await',
+  'ArrowFunction', 'Let', 'Var', 'Assign', 'Seq', 'While', 'Try', 'Throw',
+  'Template', 'Pipe', 'Await',
 ];
 
 /**
@@ -730,6 +828,18 @@ export type NodeRequiredFields = {
    * （绑定名不是子节点，不计节点也不计深度）。value 与 body 两条腿都是节点，登记序即求值序。
    */
   readonly Let: 'name' | 'value' | 'body';
+  /** Var 行（1.3.0）：`let name = value ; body`，与 Let 同形，name 为标量。 */
+  readonly Var: 'name' | 'value' | 'body';
+  /** Assign 行（1.3.0）：name 为标量目标名，value 为唯一子节点。 */
+  readonly Assign: 'name' | 'value';
+  /** Seq 行（1.3.0）：first + second 两条子节点，登记序即求值序。 */
+  readonly Seq: 'first' | 'second';
+  /** While 行（1.3.0）：test + body 两条子节点。 */
+  readonly While: 'test' | 'body';
+  /** Try 行（1.3.0）：catchName 为标量绑定名，body + handler 为两条子节点。 */
+  readonly Try: 'catchName' | 'body' | 'handler';
+  /** Throw 行（1.3.0）：value 为唯一子节点。 */
+  readonly Throw: 'value';
   /**
    * Template 行：自有字段只有 parts 一枚，但 parts 的元素是带判别式的结构记录数组，
    * Text 与 Expression 两腿各自的「恰好 kind/value 两键」由 parseNode 的 parts 循环逐条判，
@@ -826,6 +936,18 @@ export type NodeOfKind = {
    * ArtifactShapeLint 断言行在 tsc 下当场报错。
    */
   readonly Let: LetNode;
+  /** Var 行（1.3.0）：name 推成 'other'，value 与 body 各推成 'node'。 */
+  readonly Var: VarNode;
+  /** Assign 行（1.3.0）：name 推成 'other'，value 推成 'node'。 */
+  readonly Assign: AssignNode;
+  /** Seq 行（1.3.0）：first 与 second 各推成 'node'。 */
+  readonly Seq: SeqNode;
+  /** While 行（1.3.0）：test 与 body 各推成 'node'。 */
+  readonly While: WhileNode;
+  /** Try 行（1.3.0）：catchName 推成 'other'，body 与 handler 各推成 'node'。 */
+  readonly Try: TryNode;
+  /** Throw 行（1.3.0）：value 推成 'node'。 */
+  readonly Throw: ThrowNode;
   /**
    * parts 的载体判定走第四腿：拿 `TemplateNode['parts']` 这个**类型引用**整体比对，而非按名字识别，
    * 所以给别名换名不影响推导、把内联记录改成结构不兼容的形态才会翻红。包装层不计节点也不计深度。
@@ -972,6 +1094,18 @@ export type NodeChildFields = {
    * 登记它会凭空多出一个不存在的子节点，节点计数与深度同时错。
    */
   readonly Let: readonly ['value', 'body'];
+  /** Var 行（1.3.0）：value + body，登记序即求值序（name 是标量不进序列）。 */
+  readonly Var: readonly ['value', 'body'];
+  /** Assign 行（1.3.0）：唯一子节点 value。 */
+  readonly Assign: readonly ['value'];
+  /** Seq 行（1.3.0）：first + second。 */
+  readonly Seq: readonly ['first', 'second'];
+  /** While 行（1.3.0）：test + body。 */
+  readonly While: readonly ['test', 'body'];
+  /** Try 行（1.3.0）：body + handler（catchName 是标量不进序列）。 */
+  readonly Try: readonly ['body', 'handler'];
+  /** Throw 行（1.3.0）：唯一子节点 value。 */
+  readonly Throw: readonly ['value'];
   /**
    * Template 行登记 'parts' 一枚，载体 'parts' 的含义是「带判别的记录数组、就地展开」：
    * Expression 腿取 value 展开 1 个、Text 腿展开 0 个，包装层自身既不计节点也不计深度。

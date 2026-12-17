@@ -488,6 +488,53 @@ export function parseNode(raw: unknown): Result<ExpressionNode> {
           if (!body.ok) return body;
           return ok({ ...base, kind: 'Let', name: x.name, value: val.value, body: body.value });
         }
+        case 'Var': {
+          if (!hasExactKeys(x, ['kind', 'id', 'span', 'name', 'value', 'body'])) return err(invalid(k, 'name'));
+          if (typeof x.name !== 'string' || x.name.length === 0) return err(invalid(k, 'name'));
+          const val = child('value');
+          if (!val.ok) return val;
+          const body = child('body');
+          if (!body.ok) return body;
+          return ok({ ...base, kind: 'Var', name: x.name, value: val.value, body: body.value });
+        }
+        case 'Assign': {
+          if (!hasExactKeys(x, ['kind', 'id', 'span', 'name', 'value'])) return err(invalid(k, 'name'));
+          if (typeof x.name !== 'string' || x.name.length === 0) return err(invalid(k, 'name'));
+          const val = child('value');
+          if (!val.ok) return val;
+          return ok({ ...base, kind: 'Assign', name: x.name, value: val.value });
+        }
+        case 'Seq': {
+          if (!hasExactKeys(x, ['kind', 'id', 'span', 'first', 'second'])) return err(invalid(k, 'first'));
+          const first = child('first');
+          if (!first.ok) return first;
+          const second = child('second');
+          if (!second.ok) return second;
+          return ok({ ...base, kind: 'Seq', first: first.value, second: second.value });
+        }
+        case 'While': {
+          if (!hasExactKeys(x, ['kind', 'id', 'span', 'test', 'body'])) return err(invalid(k, 'test'));
+          const test = child('test');
+          if (!test.ok) return test;
+          const body = child('body');
+          if (!body.ok) return body;
+          return ok({ ...base, kind: 'While', test: test.value, body: body.value });
+        }
+        case 'Try': {
+          if (!hasExactKeys(x, ['kind', 'id', 'span', 'catchName', 'body', 'handler'])) return err(invalid(k, 'catchName'));
+          if (typeof x.catchName !== 'string' || x.catchName.length === 0) return err(invalid(k, 'catchName'));
+          const body = child('body');
+          if (!body.ok) return body;
+          const handler = child('handler');
+          if (!handler.ok) return handler;
+          return ok({ ...base, kind: 'Try', catchName: x.catchName, body: body.value, handler: handler.value });
+        }
+        case 'Throw': {
+          if (!hasExactKeys(x, ['kind', 'id', 'span', 'value'])) return err(invalid(k, 'value'));
+          const val = child('value');
+          if (!val.ok) return val;
+          return ok({ ...base, kind: 'Throw', value: val.value });
+        }
         case 'Template': {
           if (!hasExactKeys(x, ['kind', 'id', 'span', 'parts'])) return err(invalid(k, 'parts'));
           if (!Array.isArray(x.parts)) return err(invalid(k, 'parts'));

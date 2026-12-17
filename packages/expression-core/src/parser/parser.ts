@@ -83,6 +83,12 @@ const BINARY_PREC: Record<string, number> = {
 const POSTFIX_PREC = 16;
 const UNARY_PREC = 15;
 const TERNARY_PREC = 7;
+/**
+ * 赋值表达式优先级（1.3.0）：全表最低（低于管道 6 与三元 7），右结合。
+ * 所有「吃到本层为止」的表达式边界（括号、数组元素、实参、对象值、模板槽、箭头体、声明值/续体、顶层）
+ * 都以它为下界，因此 `(x = 1)`、`f(x = 2)`、`a ? b : c = d` 都能自然解析。
+ */
+const ASSIGN_PREC = 5;
 
 type BinaryOperator = BinaryNode['operator'];
 
@@ -316,13 +322,33 @@ export function parse(
         return { kind: 'Await', id: nextId(), argument: arg, span: spanFrom(t.span.start) };
       }
       if (t.raw === 'const') {
-        return parseConst(t);
+        return parseBindingDecl(t, 'Let', 'const');
+      }
+      if (t.raw === 'throw') {
+        advance();
+        if (!enter()) return null;
+        const value = parseExpression(ASSIGN_PREC);
+        exit();
+        if (!value) return null;
+        return { kind: 'Throw', id: nextId(), value, span: spanFrom(t.span.start) };
       }
       // 其余保留字不得出现在表达式位置（§4.2.2）
       fail('LEX_RESERVED_WORD', 'lex', `reserved word '${t.raw}' cannot be used here`, t.span);
       return null;
     }
     if (t.kind === 'ident') {
+      const identName = String(t.value ?? t.raw);
+      // 上下文关键字（1.3.0）：let 仅当后随标识符时按声明解析（不进入 RESERVED_WORDS，旧标识符 let 仍合法）；
+      // while 仅当后随 '(' 时按循环解析；try 仅当后随 '{' 时按 try/catch 解析。
+      if (identName === 'let' && tokens[pos + 1]?.kind === 'ident') {
+        return parseBindingDecl(t, 'Var', 'let');
+      }
+      if (identName === 'while' && tokens[pos + 1]?.kind === 'punct' && tokens[pos + 1].raw === '(') {
+        return parseWhile(t);
+      }
+      if (identName === 'try' && tokens[pos + 1]?.kind === 'punct' && tokens[pos + 1].raw === '{') {
+        return parseTry(t);
+      }
       // 单参箭头：x => body
       if (tokens[pos + 1]?.kind === 'punct' && tokens[pos + 1].raw === '=>') {
         advance(); // 吃掉参数标识符，pos 停在 =>
@@ -344,7 +370,7 @@ export function parse(
         }
         advance();
         if (!enter()) return null;
-        const inner = parseExpression(6);
+        const inner = parseExpression(ASSIGN_PREC);
         exit();
         if (!inner) return null;
         if (!expectPunct(')')) return null;
@@ -373,7 +399,7 @@ export function parse(
         if (!at('punct', ']')) {
           for (;;) {
             if (!enter()) return null;
-            const el = parseExpression(6);
+            const el = parseExpression(ASSIGN_PREC);
             exit();
             if (!el) return null;
             elements.push(el);
@@ -385,6 +411,10 @@ export function parse(
         return { kind: 'Array', id: nextId(), elements, span: spanFrom(t.span.start) };
       }
       if (t.raw === '{') {
+        // 1.3.0：`{` 既可能是对象字面量也可能是块语句（`{ let x = 1; return x }`）。
+        // 判据看花括号后两枚 Token：const/return/throw 关键字（且非 `key:` 形态）或「标识符 + 非 ':' 第二枚」
+        // 一律按块解析，其余保持对象字面量——旧写法 `{ a: 1 }`、`{ [k]: v }`、`{ 'k': v }`、`{}` 全部不受影响。
+        if (isBlockStart()) return parseBlock(true);
         return parseObject();
       }
       fail('PARSE_UNEXPECTED_TOKEN', 'parse', `unexpected token '${t.raw}'`, t.span);
@@ -452,7 +482,7 @@ export function parse(
     }
     advance(); // =>
     if (!enter()) return null;
-    const body = parseExpression(6);
+    const body = parseExpression(ASSIGN_PREC);
     exit();
     if (!body) return null;
     const node: ArrowFunctionNode = { kind: 'ArrowFunction', id: nextId(), params, body, span: spanFrom(arrowStart) };
@@ -493,31 +523,24 @@ export function parse(
   }
 
   /**
-   * `const name = value ; body` 声明表达式（1.2.0 新增，第十四种节点 Let）：
-   * 游标停在 keyword `const` 上（尚未消费），本函数消费它到 body 末尾，产出 Let 节点。
-   * 语法只有一条产生式，没有别的分支：
-   *   Let := 'const' ident '=' Expression(6) ';' Expression(6)
-   * 值侧与续体侧都以 minPrec 6 下钻，即"吃到本层为止"：`const a = 1 + 2; a * 3` 的值是 `1 + 2`、
-   * 续体是 `a * 3`；`;` 不是运算符，中缀循环自然在它处停下，因此值侧不会被续体吞掉。
-   * 链式声明右结合：`const a = 1; const b = 2; a + b` 解析为 Let(a=1, Let(b=2, a+b))，
-   * 因为续体侧的前缀分支会再次命中 const。值侧可见的作用域不含刚声明的名字（绑定在 value 求值后才入栈），
-   * 所以自引用（递归）在语义层即不可见；这一点不在本层判——本层只负责形状，名字解析归 analyzer。
-   * 名字只允许简单标识符（与箭头参数同口径）：保留字作名报 LEX_RESERVED_WORD，其余非 ident 报
-   * PARSE_EXPECTED_TOKEN；`=` 与 `;` 缺失同报 PARSE_EXPECTED_TOKEN（区间取实际看到的 Token）。
-   * 深度：值侧与续体侧各自 enter/exit 一次，与箭头体同口径计入 maxDepth，超限报 PARSE_DEPTH_LIMIT。
+   * 绑定声明表达式（1.2.0 const → Let；1.3.0 let → Var）：`const|let name = value ; body`。
+   * 游标停在关键字 Token 上（尚未消费），本函数消费它到 body 末尾，产出 Let 或 Var 节点。
+   * 值侧与续体侧都以最低优先级 ASSIGN_PREC 下钻（`let x = 1; x = x + 1` 的续体是赋值表达式）；
+   * `;` 不是运算符，中缀循环自然在它处停下。名字只允许简单标识符（保留字作名报 LEX_RESERVED_WORD）。
    *
-   * @param t 当前 keyword Token（raw 必为 'const'），由 parsePrefix 交出且未消费；span.start 作节点区间起点
-   * @returns Let 节点（name 取词法层 NFKC 规范化值，span 覆盖 const 到续体末尾）；
-   *          名字非法、缺 '=' / ';'、值或续体解析失败、深度越界时返回 null，诊断已由 fail 记录
+   * @param t 当前关键字 Token（const 为 keyword，let 为 ident），未消费；span.start 作节点区间起点
+   * @param kind 产出的节点类型：const → 'Let'（不可变），let → 'Var'（可变）
+   * @param keyword 关键字原文，只用于诊断消息
+   * @returns Let/Var 节点；名字非法、缺 '=' / ';'、值或续体解析失败、深度越界时返回 null
    */
-  function parseConst(t: Token): ExpressionNode | null {
-    advance(); // const
+  function parseBindingDecl(t: Token, kind: 'Let' | 'Var', keyword: string): ExpressionNode | null {
+    advance(); // const / let
     const nameTok = peek();
     if (nameTok.kind !== 'ident') {
       if (nameTok.kind === 'keyword') {
         fail('LEX_RESERVED_WORD', 'lex', `reserved word '${nameTok.raw}' cannot be a binding name`, nameTok.span);
       } else {
-        fail('PARSE_EXPECTED_TOKEN', 'parse', 'expected identifier after const', nameTok.span);
+        fail('PARSE_EXPECTED_TOKEN', 'parse', `expected identifier after ${keyword}`, nameTok.span);
       }
       return null;
     }
@@ -525,15 +548,301 @@ export function parse(
     const name = String(nameTok.value ?? nameTok.raw);
     if (!expectPunct('=')) return null;
     if (!enter()) return null;
-    const value = parseExpression(6);
+    const value = parseExpression(ASSIGN_PREC);
     exit();
     if (!value) return null;
     if (!expectPunct(';')) return null;
     if (!enter()) return null;
-    const body = parseExpression(6);
+    const body = parseExpression(ASSIGN_PREC);
     exit();
     if (!body) return null;
-    return { kind: 'Let', id: nextId(), name, value, body, span: spanFrom(t.span.start) };
+    return { kind, id: nextId(), name, value, body, span: spanFrom(t.span.start) };
+  }
+
+  /**
+   * `{ ... }` 是否应按块语句解析（1.3.0）。只看 `{` 后的两枚 Token，保持所有合法对象字面量旧行为：
+   * - `{` 后是 const/return/throw 关键字且再后一枚不是 ':' → 块（`{ const: 1 }` 仍走对象字面量报保留字错）；
+   * - `{` 后是标识符且再后一枚不是 ':' → 块（覆盖 let 声明、赋值语句、表达式语句、while/try、嵌套块）；
+   * - 其余（`}`、字符串/数字/计算键、`true` 等字面量关键字）→ 对象字面量。
+   * `{ let: 1 }`、`{ a: 1 }` 等旧对象写法因此全部保持原解析路径。
+   */
+  function isBlockStart(): boolean {
+    const t1 = tokens[pos + 1];
+    const t2 = tokens[pos + 2];
+    if (!t1) return false;
+    if (t1.kind === 'keyword' && (t1.raw === 'const' || t1.raw === 'return' || t1.raw === 'throw')) {
+      return !(t2 && t2.kind === 'punct' && t2.raw === ':');
+    }
+    if (t1.kind === 'ident') {
+      return !(t2 && t2.kind === 'punct' && t2.raw === ':');
+    }
+    return false;
+  }
+
+  /**
+   * 顶层语句序列（1.3.0）：与 parseBlock 同一套折叠规则（自尾向头包成 Let/Var/Seq），差别是
+   * ① 顶层不要求 return（末位表达式直接作为续体，末尾分号后缺省为 undefined）；
+   * ② `const`/`let` 声明按语句识别（`let x = 1; x = 2; x` → Var(x,1,Seq(Assign(x,2),x))），
+   *    与旧语法 `const a = 1; const b = 2; a + b` 产出完全相同的嵌套 Let 树；
+   * ③ `return` 仍是保留字，顶层出现即 LEX_RESERVED_WORD（只有块内允许 return）。
+   */
+  function parseProgram(): ExpressionNode | null {
+    type Stmt =
+      | { decl: true; mutable: boolean; name: string; value: ExpressionNode; start: SourceSpan['start'] }
+      | { decl: false; expr: ExpressionNode };
+    const stmts: Stmt[] = [];
+    let tail: ExpressionNode | null = null;
+    for (;;) {
+      const t = peek();
+      if (t.kind === 'eof') {
+        tail = { kind: 'Literal', id: nextId(), value: undefined, span: t.span };
+        break;
+      }
+      if (t.kind === 'keyword' && t.raw === 'const') {
+        const d = parseBlockDecl(false);
+        if (!d) return null;
+        stmts.push(d);
+        continue;
+      }
+      if (t.kind === 'ident' && String(t.value ?? t.raw) === 'let' && tokens[pos + 1]?.kind === 'ident') {
+        const d = parseBlockDecl(true);
+        if (!d) return null;
+        stmts.push(d);
+        continue;
+      }
+      if (!enter()) return null;
+      const e = parseExpression(ASSIGN_PREC);
+      exit();
+      if (!e) return null;
+      if (at('punct', ';')) {
+        advance();
+        stmts.push({ decl: false, expr: e });
+        continue;
+      }
+      if (at('eof')) {
+        tail = e;
+        break;
+      }
+      fail('PARSE_UNEXPECTED_TOKEN', 'parse', `unexpected token '${peek().raw}' after expression`, peek().span);
+      return null;
+    }
+    let acc = tail;
+    if (!acc) return null;
+    for (let i = stmts.length - 1; i >= 0; i--) {
+      const s = stmts[i];
+      if (s.decl) {
+        acc = {
+          kind: s.mutable ? 'Var' : 'Let',
+          id: nextId(), name: s.name, value: s.value, body: acc,
+          span: { start: s.start, end: acc.span.end },
+        };
+      } else {
+        acc = {
+          kind: 'Seq', id: nextId(), first: s.expr, second: acc,
+          span: { start: s.expr.span.start, end: acc.span.end },
+        };
+      }
+    }
+    return acc;
+  }
+
+  /**
+   * 块语句（1.3.0）：`{ stmt; ...; return expr }` 折叠为 Let/Var/Seq/While/Try/Throw 的嵌套表达式，
+   * 不引入独立的 Block 节点。语句形态：const/let 声明语句（`const x = e;`）、表达式语句（赋值/调用/while/try 等）、
+   * 终止语句 `return expr` 或 `throw expr`。`return` 必须是块的最后一条语句（`requireReturn` 为真时强制）；
+   * 循环体以 `parseBlock(false)` 解析，不要求 return，空体折叠为字面量 undefined。
+   * 折叠规则（自尾向头）：声明语句包成 Let/Var(name, value, 续体)；表达式语句包成 Seq(expr, 续体)；
+   * 尾部 return 的值（或 throw 节点）直接作为最内层续体。节点区间按「语句起点到续体终点」计算。
+   *
+   * @param requireReturn true = 块必须显式 return/throw（普通块与 try/catch 块）；false = 循环体
+   * @returns 折叠后的表达式节点；语法错误返回 null（诊断已由 fail 记录）
+   */
+  function parseBlock(requireReturn: boolean): ExpressionNode | null {
+    advance(); // {
+    type BlockStmt =
+      | { decl: true; mutable: boolean; name: string; value: ExpressionNode; start: SourceSpan['start'] }
+      | { decl: false; expr: ExpressionNode };
+    const stmts: BlockStmt[] = [];
+    let tail: ExpressionNode | null = null;
+    for (;;) {
+      const t = peek();
+      if (t.kind === 'eof') {
+        fail('PARSE_UNEXPECTED_TOKEN', 'parse', 'unterminated block', t.span);
+        return null;
+      }
+      if (t.kind === 'punct' && t.raw === '}') {
+        const close = advance();
+        if (requireReturn) {
+          fail('PARSE_EXPECTED_TOKEN', 'parse', 'expected return at the end of block', close.span);
+          return null;
+        }
+        tail = { kind: 'Literal', id: nextId(), value: undefined, span: close.span };
+        break;
+      }
+      if (t.kind === 'keyword' && t.raw === 'const') {
+        const d = parseBlockDecl(false);
+        if (!d) return null;
+        stmts.push(d);
+        continue;
+      }
+      if (t.kind === 'ident' && String(t.value ?? t.raw) === 'let' && tokens[pos + 1]?.kind === 'ident') {
+        const d = parseBlockDecl(true);
+        if (!d) return null;
+        stmts.push(d);
+        continue;
+      }
+      if (t.kind === 'keyword' && t.raw === 'return') {
+        if (!requireReturn) {
+          fail('PARSE_UNEXPECTED_TOKEN', 'parse', 'return is only allowed at the end of a block', t.span);
+          return null;
+        }
+        advance();
+        if (!enter()) return null;
+        const v = parseExpression(ASSIGN_PREC);
+        exit();
+        if (!v) return null;
+        if (at('punct', ';')) advance();
+        if (!at('punct', '}')) {
+          fail('PARSE_UNEXPECTED_TOKEN', 'parse', 'unexpected token after return', peek().span);
+          return null;
+        }
+        advance(); // }
+        tail = v;
+        break;
+      }
+      if (t.kind === 'keyword' && t.raw === 'throw') {
+        advance();
+        if (!enter()) return null;
+        const v = parseExpression(ASSIGN_PREC);
+        exit();
+        if (!v) return null;
+        if (at('punct', ';')) advance();
+        if (!at('punct', '}')) {
+          fail('PARSE_UNEXPECTED_TOKEN', 'parse', 'unexpected token after throw', peek().span);
+          return null;
+        }
+        advance(); // }
+        tail = { kind: 'Throw', id: nextId(), value: v, span: spanFrom(t.span.start) };
+        break;
+      }
+      if (!enter()) return null;
+      const e = parseExpression(ASSIGN_PREC);
+      exit();
+      if (!e) return null;
+      if (at('punct', '}') && e.kind === 'Throw') {
+        // 以 throw 表达式收尾（如括号包裹或三元分支产出 Throw）
+        advance();
+        tail = e;
+        break;
+      }
+      if (at('punct', ';')) {
+        advance();
+        stmts.push({ decl: false, expr: e });
+        continue;
+      }
+      if (at('punct', '}') && !requireReturn) {
+        stmts.push({ decl: false, expr: e });
+        continue;
+      }
+      fail('PARSE_EXPECTED_TOKEN', 'parse', "expected ';' after statement", peek().span);
+      return null;
+    }
+    let acc = tail;
+    if (!acc) return null;
+    for (let i = stmts.length - 1; i >= 0; i--) {
+      const s = stmts[i];
+      if (s.decl) {
+        acc = {
+          kind: s.mutable ? 'Var' : 'Let',
+          id: nextId(), name: s.name, value: s.value, body: acc,
+          span: { start: s.start, end: acc.span.end },
+        };
+      } else {
+        acc = {
+          kind: 'Seq', id: nextId(), first: s.expr, second: acc,
+          span: { start: s.expr.span.start, end: acc.span.end },
+        };
+      }
+    }
+    return acc;
+  }
+
+  /** 块内声明语句：`const|let ident = expr ;`（不含续体，续体由 parseBlock 折叠）。 */
+  function parseBlockDecl(mutable: boolean): { decl: true; mutable: boolean; name: string; value: ExpressionNode; start: SourceSpan['start'] } | null {
+    const kw = advance(); // const / let
+    const nameTok = peek();
+    if (nameTok.kind !== 'ident') {
+      if (nameTok.kind === 'keyword') {
+        fail('LEX_RESERVED_WORD', 'lex', `reserved word '${nameTok.raw}' cannot be a binding name`, nameTok.span);
+      } else {
+        fail('PARSE_EXPECTED_TOKEN', 'parse', `expected identifier after ${mutable ? 'let' : 'const'}`, nameTok.span);
+      }
+      return null;
+    }
+    advance();
+    const name = String(nameTok.value ?? nameTok.raw);
+    if (!expectPunct('=')) return null;
+    if (!enter()) return null;
+    const value = parseExpression(ASSIGN_PREC);
+    exit();
+    if (!value) return null;
+    if (!expectPunct(';')) return null;
+    return { decl: true, mutable, name, value, start: kw.span.start };
+  }
+
+  /** while 循环表达式：`while ( test ) { statements }`（循环体按 parseBlock(false) 解析）。 */
+  function parseWhile(t: Token): ExpressionNode | null {
+    advance(); // while
+    if (!expectPunct('(')) return null;
+    if (!enter()) return null;
+    const test = parseExpression(ASSIGN_PREC);
+    exit();
+    if (!test) return null;
+    if (!expectPunct(')')) return null;
+    if (!at('punct', '{')) {
+      fail('PARSE_EXPECTED_TOKEN', 'parse', "expected '{' after while condition", peek().span);
+      return null;
+    }
+    const body = parseBlock(false);
+    if (!body) return null;
+    return { kind: 'While', id: nextId(), test, body, span: spanFrom(t.span.start) };
+  }
+
+  /** try/catch 表达式：`try { ... } catch ( e ) { ... }`（两块都要求 return/throw 收尾）。 */
+  function parseTry(t: Token): ExpressionNode | null {
+    advance(); // try
+    if (!at('punct', '{')) {
+      fail('PARSE_EXPECTED_TOKEN', 'parse', "expected '{' after try", peek().span);
+      return null;
+    }
+    const body = parseBlock(true);
+    if (!body) return null;
+    const catchTok = peek();
+    if (!(catchTok.kind === 'ident' && String(catchTok.value ?? catchTok.raw) === 'catch')) {
+      fail('PARSE_EXPECTED_TOKEN', 'parse', "expected 'catch' after try block", catchTok.span);
+      return null;
+    }
+    advance();
+    if (!expectPunct('(')) return null;
+    const nameTok = peek();
+    if (nameTok.kind !== 'ident') {
+      if (nameTok.kind === 'keyword') {
+        fail('LEX_RESERVED_WORD', 'lex', `reserved word '${nameTok.raw}' cannot be a binding name`, nameTok.span);
+      } else {
+        fail('PARSE_EXPECTED_TOKEN', 'parse', 'expected identifier in catch clause', nameTok.span);
+      }
+      return null;
+    }
+    advance();
+    const catchName = String(nameTok.value ?? nameTok.raw);
+    if (!expectPunct(')')) return null;
+    if (!at('punct', '{')) {
+      fail('PARSE_EXPECTED_TOKEN', 'parse', "expected '{' after catch clause", peek().span);
+      return null;
+    }
+    const handler = parseBlock(true);
+    if (!handler) return null;
+    return { kind: 'Try', id: nextId(), body, catchName, handler, span: spanFrom(t.span.start) };
   }
 
   /**
@@ -563,7 +872,7 @@ export function parse(
         if (kt.kind === 'punct' && kt.raw === '[') {
           advance();
           if (!enter()) return null;
-          const k = parseExpression(6);
+          const k = parseExpression(ASSIGN_PREC);
           exit();
           if (!k) return null;
           if (!expectPunct(']')) return null;
@@ -587,7 +896,7 @@ export function parse(
         }
         if (!expectPunct(':')) return null;
         if (!enter()) return null;
-        const value = parseExpression(6);
+        const value = parseExpression(ASSIGN_PREC);
         exit();
         if (!value) return null;
         const prev = tokens[pos - 1];
@@ -670,7 +979,7 @@ export function parse(
         const savedPos = pos;
         // 子解析复用同一 id 工厂与深度游标；tokens/pos 临时切换后恢复
         pos = 0;
-        const subResult = parseWithTokens(sub.tokens, () => parseExpression(6));
+        const subResult = parseWithTokens(sub.tokens, () => parseExpression(ASSIGN_PREC));
         pos = savedPos;
         if (!subResult) return null;
         parts.push({ kind: 'Expression', value: subResult });
@@ -746,7 +1055,7 @@ export function parse(
    *
    * @param subTokens 槽内区间重新词法得到的 Token 流，必须自带末尾 eof（lex 保证）；
    *                  缺失会让游标冲出序列，peek 回落到末 Token 而 advance 取到 undefined
-   * @param fn 在子流上执行的解析闭包，实际调用点是 parseExpression(6)（吃到该子层为止）
+   * @param fn 在子流上执行的解析闭包，实际调用点是 parseExpression(ASSIGN_PREC)（吃到该子层为止）
    * @returns fn 的返回值原样透传（泛型 T 由调用点闭包的结果类型决定），本函数不解释也不改写它
    */
   function parseWithTokens<T>(subTokens: Token[], fn: () => T): T {
@@ -790,16 +1099,31 @@ export function parse(
           if (!left) return null;
           continue;
         }
+        if (t.raw === '=') {
+          // 赋值表达式（1.3.0）：最低优先级、右结合；目标只允许简单标识符
+          if (ASSIGN_PREC < minPrec) break;
+          if (left.kind !== 'Identifier') {
+            fail('PARSE_UNEXPECTED_TOKEN', 'parse', 'invalid assignment target', t.span);
+            return null;
+          }
+          advance();
+          if (!enter()) return null;
+          const value = parseExpression(ASSIGN_PREC);
+          exit();
+          if (!value) return null;
+          left = { kind: 'Assign', id: nextId(), name: left.name, value, span: spanFrom(left.span.start) };
+          continue;
+        }
         if (t.raw === '?') {
           if (TERNARY_PREC < minPrec) break;
           advance();
           if (!enter()) return null;
-          const consequent = parseExpression(6);
+          const consequent = parseExpression(ASSIGN_PREC);
           exit();
           if (!consequent) return null;
           if (!expectPunct(':')) return null;
           if (!enter()) return null;
-          const alternate = parseExpression(TERNARY_PREC); // 右结合
+          const alternate = parseExpression(TERNARY_PREC); // 右结合；管道优先级（6）低于三元（7），不被吸入分支
           exit();
           if (!alternate) return null;
           left = { kind: 'Conditional', id: nextId(), test: left, consequent, alternate, span: spanFrom(left.span.start) };
@@ -857,7 +1181,7 @@ export function parse(
       if (!at('punct', ')')) {
         for (;;) {
           if (!enter()) return null;
-          const a = parseExpression(6);
+          const a = parseExpression(ASSIGN_PREC);
           exit();
           if (!a) return null;
           args.push(a);
@@ -871,7 +1195,7 @@ export function parse(
     }
     if (t.raw === '[') {
       if (!enter()) return null;
-      const prop = parseExpression(6);
+      const prop = parseExpression(ASSIGN_PREC);
       exit();
       if (!prop) return null;
       if (!expectPunct(']')) return null;
@@ -885,7 +1209,7 @@ export function parse(
     if (t.raw === '?.' && at('punct', '[')) {
       advance();
       if (!enter()) return null;
-      const prop = parseExpression(6);
+      const prop = parseExpression(ASSIGN_PREC);
       exit();
       if (!prop) return null;
       if (!expectPunct(']')) return null;
@@ -955,10 +1279,7 @@ export function parse(
     return { kind: 'Pipe', id: nextId(), input: left, stages: [stage], span: spanFrom(left.span.start) };
   }
 
-  const ast = parseExpression(6);
-  if (!aborted && !at('eof')) {
-    fail('PARSE_UNEXPECTED_TOKEN', 'parse', `unexpected token '${peek().raw}' after expression`, peek().span);
-  }
+  const ast = parseProgram();
   if (diagnostics.some(d => d.severity === 'error')) return { ast: null, diagnostics };
   return { ast, diagnostics };
 }

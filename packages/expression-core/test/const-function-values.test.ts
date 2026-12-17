@@ -129,8 +129,8 @@ test('解析形态：const 右结合为 Let(name, value, body)，value 侧绑定
   assert.equal(ok.ok && ok.value, 3);
 });
 
-test('AST 契约：NodeKind 含 Let（14 种），childrenOf 序为 [value, body]', () => {
-  assert.equal(ALL_NODE_KINDS.length, 14);
+test('AST 契约：NodeKind 含 Let（1.3.0 起共 20 种），childrenOf 序为 [value, body]', () => {
+  assert.equal(ALL_NODE_KINDS.length, 20);
   assert.ok((ALL_NODE_KINDS as readonly string[]).includes('Let'));
   const engine = makeEngine();
   const parsed = engine.parse('const x = 1; x + 1');
@@ -229,15 +229,18 @@ test('静态可定的不可调用值在编译期报 TYPE_MISMATCH', () => {
   assert.deepEqual(diagCodes('const x = "a"; x(2)'), ['TYPE_MISMATCH']);
 });
 
-test('函数值不能做成员访问：运行期 UNSPECIFIED_SEMANTICS route=access', () => {
-  const r = run('const f = x => x + 1; f.name');
+test('函数值未开放的成员访问：静态诊断与运行期留白 route=access', () => {
+  // 1.3.0 起只开放属性协议 length/name；其余键静态可定时即报 UNSPECIFIED_SEMANTICS
+  assert.deepEqual(diagCodes('const f = x => x + 1; f.nodeId'), ['UNSPECIFIED_SEMANTICS']);
+  // 动态路径（经数组下标取回函数值）绕过静态判定，运行期同样按留白规则拒绝
+  const r = run('const arr = [x => x + 1]; arr[0].nodeId');
   assert.equal(r.ok, false);
   if (!r.ok) {
     assert.equal(r.error.code, 'UNSPECIFIED_SEMANTICS');
     assert.equal((r.error.details as Record<string, unknown> | undefined)?.route, 'access');
   }
   // 可选链在非空函数值上同样进入成员访问通道（不把函数句柄当普通对象读属性）
-  const opt = run('const f = x => x + 1; f?.name');
+  const opt = run('const arr = [x => x + 1]; arr[0]?.nodeId');
   assert.equal(opt.ok, false);
   if (!opt.ok) assert.equal(opt.error.code, 'UNSPECIFIED_SEMANTICS');
 });

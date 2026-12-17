@@ -31,6 +31,9 @@ import { assertSafeKey } from '../security/safeKey';
  *            （规模上限由 §5.1 控制点 6 的产出校验统一把关）
  * @param node 触发本次访问的 AST 节点，只为错误提供 span；附录 E 把 UNSAFE_PROPERTY 的归属记为
  *             property、TYPE_OPERATOR_ERROR 记为 node，取值直接取 node.span
+ * @param functionProperty 函数值属性协议解析器（1.3.0）：命中协议属性（length / name）时返回其值，
+ *             未命中返回 null（本层据此报 UNSPECIFIED_SEMANTICS）。解释器传入基于 lambdaBindings 的实现；
+ *             未传时函数值一律按留白规则拒绝（保持 accessor 独立使用时的保守口径）
  * @returns 命中自有属性时返回其值（可能是 undefined，§7.2.2 规则 8）；数组越界返回 undefined（附录 A.5，
  *          依赖仍由 read 边界记录）；数组上的 'length' 返回其长度数字（规则 6 的唯一白名单只读属性）
  * @throws TYPE_OPERATOR_ERROR（非法/越界的数组索引、对象上的非字符串键，附录 A.5）；
@@ -43,10 +46,16 @@ export function accessorGet(
   key: string | number,
   ctx: ExecutionContext,
   node: ExpressionNode,
+  functionProperty?: (target: object, key: string) => ExpressionValue | null,
 ): ExpressionValue {
   assertSafeKey(String(key), { callSite: 'interpreter', ctx, span: node.span });
-  // 1.2.0：函数值（闭包句柄）是不可解构的原子值——不得读它的内部槽（nodeId 等），按留白规则拒绝
+  // 1.3.0：函数值（闭包句柄）只开放属性协议 length/name 两枚只读属性；
+  // 其余键（含内部槽 nodeId 等）按留白规则拒绝
   if (typeof target === 'object' && target !== null && brandHandle in target) {
+    if (typeof key === 'string' && functionProperty) {
+      const v = functionProperty(target, key);
+      if (v !== null) return v;
+    }
     throw makeError('UNSPECIFIED_SEMANTICS', 'execute', 'member access on a function value', {
       span: node.span,
       details: { route: 'access', leftType: 'function', rightType: 'none', construct: 'Member', basis: 'dynamic' },
