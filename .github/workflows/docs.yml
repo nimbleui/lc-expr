@@ -34,10 +34,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 安装 Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -46,14 +46,15 @@ jobs:
         run: npm ci
 
       - name: 构建文档站
-        run: npm run build -w @lc-expr/docs
+        # 按工作区路径指定，包重命名不影响流程
+        run: npm run build -w apps/docs
 
       - name: 打包文档产物
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./apps/docs/package.json').version")"
           SHORT_SHA="${GITHUB_SHA::7}"
-          NAME="expression-docs-v${VERSION}-${SHORT_SHA}"
+          NAME="lc-expr-docs-v${VERSION}-${SHORT_SHA}"
           echo "ARTIFACT_NAME=${NAME}" >> "$GITHUB_ENV"
           mkdir -p release
           (cd apps/docs/dist && zip -qr "../../release/${NAME}.zip" .)
@@ -61,7 +62,7 @@ jobs:
           unzip -l "release/${NAME}.zip" | head -20
 
       - name: 上传文档压缩包
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: release/*.zip
