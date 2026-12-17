@@ -171,6 +171,22 @@ export const EXAMPLES: ExampleItem[] = [
     source: "page.rows |> groupBy(r => r.age >= 18 ? 'adult' : 'minor')",
   },
   {
+    id: 'const-read',
+    title: 'const 声明',
+    hint: 'const name = value; body：绑定后复用中间结果',
+    profile: 'transform',
+    expectedTypeKey: 'string',
+    source: 'const total = page.price * page.quantity; formatNumber(total, 2)',
+  },
+  {
+    id: 'const-fn',
+    title: 'const 绑定函数值',
+    hint: '箭头函数作为一等值绑定，再传给高阶原语',
+    profile: 'transform',
+    expectedTypeKey: 'number',
+    source: 'const adult = r => r.age >= 18; countIf(page.rows, adult)',
+  },
+  {
     id: 'err-unknown-fn',
     title: '错误示例：未知函数',
     hint: '编译期 UNKNOWN_FUNCTION',

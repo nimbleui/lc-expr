@@ -138,8 +138,9 @@ const packages = [
   <h2 id="pipe">管道与高阶函数示例</h2>
   <p>
     <code>value |> fn(a)</code> 等价于 <code>fn(value, a)</code>：输入固定注入第 0 个实参位。
-    高阶函数（<code>filter</code>、<code>map</code>、<code>reduce</code> 等）只接受箭头函数，且只允许出现在声明了
-    <code>higherOrder</code> 的内置原语参数位。
+    高阶函数（<code>filter</code>、<code>map</code>、<code>reduce</code> 等）的 <code>higherOrder</code> 参数位
+    接受箭头函数或已绑定的函数值；箭头函数本身也是一等值，可用 <code>const</code> 绑定后在值位置传递与调用
+    （如 <code>const double = x =&gt; x * 2; double(21)</code>）。
   </p>
   <CodeBlock :code="pipeExample" title="pipe.ts" />
 

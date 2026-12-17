@@ -219,6 +219,12 @@ onMounted(run);
     调用时通过 <code>execute(args, ctx)</code> 进入你的实现体。注册失败走 <code>Result</code> 通道返回
     <code>REGISTRY_INVALID</code>（<code>details.reason</code> 指出具体原因），不会部分入库。
   </p>
+  <div class="callout">
+    <strong>与 DSL 函数值的分工：</strong>如果只是想在一条表达式里复用一小段逻辑（例如
+    <code>const adult = r =&gt; r.age &gt;= 18; countIf(page.rows, adult)</code>），直接用
+    <code>const</code> 绑定箭头函数即可——函数值是一等值，可绑定、传参、返回、调用，但只存在于该条表达式内部。
+    需要跨表达式复用、带元数据（版本 / 权限 / 纯度声明）或访问宿主能力时，才注册成本页的自定义函数。
+  </div>
   <CodeBlock :code="quickstart" title="custom-function.ts" lang="ts" />
 
   <h2>FunctionDefinition 字段说明</h2>
