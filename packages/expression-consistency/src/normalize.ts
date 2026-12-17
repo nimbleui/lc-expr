@@ -12,7 +12,7 @@
  */
 import type {
   Diagnostic, ExpressionError,
-} from '@expression/core';
+} from '@lowcode-expr/core';
 import {
   ALL_DIFF_FIELDS,
 } from './types';

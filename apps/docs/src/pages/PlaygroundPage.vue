@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import type { ExpressionProfile } from '@expression/core';
+import type { ExpressionProfile } from '@lowcode-expr/core';
 import {
   CONTEXT_JSON,
   EXAMPLES,

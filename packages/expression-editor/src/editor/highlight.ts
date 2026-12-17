@@ -6,8 +6,8 @@
  * Token 间隙扫描（字符串/模板内的 `//` 不会被误判）。词法失败的出错片段标为 invalid，
  * 已识别前缀照常高亮——编辑器需要在半成品输入上给出稳定着色。
  */
-import { lex, PROFILE_BASELINES } from '@expression/core';
-import type { ExpressionProfile, FunctionRegistrySnapshot, Token } from '@expression/core';
+import { lex, PROFILE_BASELINES } from '@lowcode-expr/core';
+import type { ExpressionProfile, FunctionRegistrySnapshot, Token } from '@lowcode-expr/core';
 import type { HighlightKind, HighlightToken } from '../types';
 import { collectComments, rangeFromOffsets, rangeFromSpan } from './source';
 

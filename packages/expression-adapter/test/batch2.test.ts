@@ -4,15 +4,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createExpressionEngine, ok, snapshotProvider } from '@expression/core';
-import type { CapabilityGrant, ExpressionEngine, ScopeSnapshot, SecurityPolicy, TypeRef } from '@expression/core';
-import { registerStandardFunctions } from '@expression/functions';
+import { createExpressionEngine, ok, snapshotProvider } from '@lowcode-expr/core';
+import type { CapabilityGrant, ExpressionEngine, ScopeSnapshot, SecurityPolicy, TypeRef } from '@lowcode-expr/core';
+import { registerStandardFunctions } from '@lowcode-expr/functions';
 import {
   compileCondition, evaluateCondition, createFlowBudget,
   compileApiMapping, evaluateApiMapping,
   compileFieldRule, evaluateFieldRule, validatorExpectedType, FIELD_KIND_PROFILE,
-} from '@expression/adapter';
-import type { ApiMappingKind, FormFieldKind } from '@expression/adapter';
+} from '@lowcode-expr/adapter';
+import type { ApiMappingKind, FormFieldKind } from '@lowcode-expr/adapter';
 
 const STRING: TypeRef = { kind: 'primitive', name: 'string' };
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };

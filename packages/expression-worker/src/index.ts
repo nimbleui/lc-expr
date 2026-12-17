@@ -1,5 +1,5 @@
 /**
- * @expression/worker 公共导出面（§15：隔离计算，不依赖 Vue/DOM）。
+ * @lowcode-expr/worker 公共导出面（§15：隔离计算，不依赖 Vue/DOM）。
  * 协议判定与传输载体分离：WorkerChannel 是薄适配点（测试内存对 / worker_threads / 浏览器 Worker）。
  */
 export { PROTOCOL_VERSION, createChannelPair } from './protocol';

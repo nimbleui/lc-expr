@@ -1,20 +1,20 @@
 /**
  * 第四阶段批 4：安全审计落盘桥接与保留期治理（§14.1 expression_execution_audit / 附录 D.5 / §13.4）。
  * 覆盖审计行映射与脱敏、sink 写入、purgeAudit 租户隔离与 fail-safe、保留期截断/批量去重，
- * 以及与 @expression/server 的端到端接线（失败/拒绝 100% 落行、成功按 traceId 采样）。
+ * 以及与 @lowcode-expr/server 的端到端接线（失败/拒绝 100% 落行、成功按 traceId 采样）。
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lazyProvider } from '@expression/core';
+import { lazyProvider } from '@lowcode-expr/core';
 import type {
   CapabilityGrant, ExpressionValue, FunctionRegistrySnapshot, ProviderRead, SecurityPolicy, TypeRef,
-} from '@expression/core';
-import { registerStandardFunctions } from '@expression/functions';
-import { createServerRuntime } from '@expression/server';
+} from '@lowcode-expr/core';
+import { registerStandardFunctions } from '@lowcode-expr/functions';
+import { createServerRuntime } from '@lowcode-expr/server';
 import {
   createAuditRetention, createExecutionAuditSink, createExpressionStore, toExecutionAuditRow,
-} from '@expression/adapter';
-import type { AuditRetention, ExecutionAuditEntryLike, ExpressionStore } from '@expression/adapter';
+} from '@lowcode-expr/adapter';
+import type { AuditRetention, ExecutionAuditEntryLike, ExpressionStore } from '@lowcode-expr/adapter';
 
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };
 const PAGE_SCHEMA: TypeRef = { kind: 'object', properties: { amount: { type: NUMBER } } };

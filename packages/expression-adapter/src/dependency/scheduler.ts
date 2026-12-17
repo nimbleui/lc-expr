@@ -21,7 +21,7 @@
  * （Core 第一阶段已交付），过期执行的结果不得进入 propagate 的 initialWrites（宿主在 canCommit
  * 为 false 时丢弃，§10.2 规则 4「不报错只记 Trace」）。
  */
-import type { DependencyDescriptor, Result } from '@expression/core';
+import type { DependencyDescriptor, Result } from '@lowcode-expr/core';
 import type { DataPath, PlatformDependencyGraph } from './graph';
 
 /**

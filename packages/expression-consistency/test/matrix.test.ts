@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import {
   ALL_DIFF_FIELDS, diffOutcomes, formatReport, outcomeText, projectDiagnostic, projectError,
   runDifferentialMatrix, stableStringify, valueText,
-} from '@expression/consistency';
+} from '@lowcode-expr/consistency';
 import type {
   DifferentialLeg, DifferentialVector, NormalizedOutcome,
-} from '@expression/consistency';
+} from '@lowcode-expr/consistency';
 
 function ok(value: unknown, steps = 1): NormalizedOutcome {
   return { kind: 'ok', value, valueUndefined: value === undefined, stats: { steps } };

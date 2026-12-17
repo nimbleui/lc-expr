@@ -3,9 +3,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRegistryBuilder } from '@expression/core';
-import type { FunctionDefinition } from '@expression/core';
-import { registerStandardFunctions, getManifest, implementations, higherOrderImplementations } from '@expression/functions';
+import { createRegistryBuilder } from '@lowcode-expr/core';
+import type { FunctionDefinition } from '@lowcode-expr/core';
+import { registerStandardFunctions, getManifest, implementations, higherOrderImplementations } from '@lowcode-expr/functions';
 
 const base: FunctionDefinition = {
   name: 'testFn', version: '1.0.0', description: 'test', category: 'test',

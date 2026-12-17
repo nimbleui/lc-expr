@@ -7,8 +7,8 @@
  *  - 输出是确定的单行规范形式；行注释保留并强制换行，块注释按原子 Token 两侧留空格；
  *  - 幂等：format(format(x)) === format(x)；格式化后 Token 序列与原文逐字一致。
  */
-import { lex, PROFILE_BASELINES } from '@expression/core';
-import type { Diagnostic, ExpressionEngine, ExpressionProfile } from '@expression/core';
+import { lex, PROFILE_BASELINES } from '@lowcode-expr/core';
+import type { Diagnostic, ExpressionEngine, ExpressionProfile } from '@lowcode-expr/core';
 import type { FormatResult } from '../types';
 import { collectComments } from '../editor/source';
 

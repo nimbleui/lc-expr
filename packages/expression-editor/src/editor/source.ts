@@ -5,7 +5,7 @@
  * 仅 LF 计换行（CRLF 只按其中的 LF 计一次，孤立 CR 按普通码元计列）；end 排他。
  * 编辑器侧不引入第二套换行/列宽规则，保证诊断 Span、补全替换区间与 Monaco 定位逐字对齐。
  */
-import type { SourceSpan, Token } from '@expression/core';
+import type { SourceSpan, Token } from '@lowcode-expr/core';
 import type { EditorPosition, EditorRange } from '../types';
 
 /** 注释扫描结果：行注释不含换行符；块注释含两侧定界符。 */

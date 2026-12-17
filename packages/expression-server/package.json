@@ -1,9 +1,9 @@
 {
-  "name": "@expression/server",
+  "name": "@lowcode-expr/server",
   "version": "0.1.0",
   "description": "服务端运行时（§7.6.1 规则 7 / §19 第四阶段）：按租户装配 in-process 引擎、请求级校验与同步/异步求值、D.5 审计采样",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "dependencies": { "@expression/core": "0.4.0" },
-  "devDependencies": { "@expression/functions": "0.1.0", "@expression/testkit": "0.1.0" }
+  "dependencies": { "@lowcode-expr/core": "0.4.0" },
+  "devDependencies": { "@lowcode-expr/functions": "0.1.0", "@lowcode-expr/testkit": "0.1.0" }
 }

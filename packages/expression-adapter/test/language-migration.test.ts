@@ -5,19 +5,19 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lazyProvider } from '@expression/core';
+import { lazyProvider } from '@lowcode-expr/core';
 import type {
   CapabilityGrant, ExpressionValue, FunctionRegistrySnapshot, ProviderRead, SecurityPolicy, TypeRef,
-} from '@expression/core';
-import { registerStandardFunctions } from '@expression/functions';
+} from '@lowcode-expr/core';
+import { registerStandardFunctions } from '@lowcode-expr/functions';
 import {
   applyLanguageMigration, classifyLanguageUpgrade, compareLanguageVersions, createExpressionStore,
   parseLanguageVersion, planLanguageMigration,
-} from '@expression/adapter';
+} from '@lowcode-expr/adapter';
 import type {
   ExpressionDefinition, LanguageMigrationReport, LanguageMigrationRequest, LanguageMigrationTarget,
   MigrationRegressionCase,
-} from '@expression/adapter';
+} from '@lowcode-expr/adapter';
 
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };
 const STRING: TypeRef = { kind: 'primitive', name: 'string' };

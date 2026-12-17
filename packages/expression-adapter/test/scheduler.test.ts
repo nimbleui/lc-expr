@@ -7,9 +7,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDependencyGraph, createIncrementalScheduler } from '@expression/adapter';
-import type { DataPath, PlatformDependencyGraph } from '@expression/adapter';
-import type { DependencyDescriptor } from '@expression/core';
+import { createDependencyGraph, createIncrementalScheduler } from '@lowcode-expr/adapter';
+import type { DataPath, PlatformDependencyGraph } from '@lowcode-expr/adapter';
+import type { DependencyDescriptor } from '@lowcode-expr/core';
 
 const dep = (namespace: string, path: readonly (string | number)[], dynamic = false): DependencyDescriptor =>
   ({ namespace, path, dynamic, access: 'read' });

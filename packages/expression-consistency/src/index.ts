@@ -1,7 +1,7 @@
 /**
- * @expression/consistency 公共导出面（§18.5 四端一致性差分矩阵 / 附录 G.3 T3）。
+ * @lowcode-expr/consistency 公共导出面（§18.5 四端一致性差分矩阵 / 附录 G.3 T3）。
  * 该包是 CI/对账 harness：依赖 node:vm 等 Node 内置能力承载浏览器沙箱腿，
- * 不进入 `@expression/core` 的运行时依赖树（§15 只约束 Core）。
+ * 不进入 `@lowcode-expr/core` 的运行时依赖树（§15 只约束 Core）。
  */
 export { ALL_DIFF_FIELDS } from './types';
 export type {

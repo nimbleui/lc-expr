@@ -13,8 +13,8 @@
 import type {
   CompiledExpression, CompileResult, CapabilityGrant, ExpressionEngine, ExpressionValue,
   ExecutionLimits, Result, ScopeProvider, ScopeSnapshot, TypeRef,
-} from '@expression/core';
-import { makeDiagnostic, unwrapResult } from '@expression/core';
+} from '@lowcode-expr/core';
+import { makeDiagnostic, unwrapResult } from '@lowcode-expr/core';
 
 /**
  * §11.1 冻结的组件属性绑定模型（L2532–2540 逐字字段）。

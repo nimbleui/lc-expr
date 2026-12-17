@@ -4,7 +4,7 @@
  * 三类数据都直接来自 Core 的公开结论：变量来自 ScopeProvider.schema、函数来自 Registry 快照、
  * 依赖来自 engine.analyze（与 compile 同一条分析链）；本模块只做展开与展示文本化。
  */
-import type { ExpressionEngine, ExpressionProfile, FunctionRegistrySnapshot, TypeRef } from '@expression/core';
+import type { ExpressionEngine, ExpressionProfile, FunctionRegistrySnapshot, TypeRef } from '@lowcode-expr/core';
 import type {
   DependencyAnalysis, DependencyItem, EditorDiagnostic, FunctionItem, VariableItem,
 } from '../types';

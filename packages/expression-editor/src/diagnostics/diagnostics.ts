@@ -6,7 +6,7 @@
  * params / expected / actual 全量结构化字段，供编辑器按码分类与快速定位。
  * span 缺失（归属 none 的码）映射为 range: null，不伪造零宽区间。
  */
-import type { Diagnostic, DiagnosticPhase, ExpressionEngine, ExpressionProfile, TypeRef } from '@expression/core';
+import type { Diagnostic, DiagnosticPhase, ExpressionEngine, ExpressionProfile, TypeRef } from '@lowcode-expr/core';
 import type { EditorDiagnostic } from '../types';
 import { rangeFromSpan } from '../editor/source';
 

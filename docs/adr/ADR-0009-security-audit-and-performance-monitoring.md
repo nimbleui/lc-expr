@@ -18,7 +18,7 @@
 | 存储面审计清理 `purgeAudit(tenantId, before)`（租户隔离 / 严格小于 / 非法参数 fail-safe） | `packages/expression-adapter/src/config/store.ts` | 同上 |
 | adapter × server 端到端接线（`audit.sink = createExecutionAuditSink(store)`，失败/拒绝 100% 落行、成功按 traceId 采样、保留期清理） | `test/audit.test.ts` 端到端用例 | 1（含在 5 内） |
 
-装配与工程面改动：`packages/expression-adapter/package.json` devDependencies 增 `@expression/server`（仅测试期端到端接线用，不进运行时依赖）；`packages/expression-adapter/tsconfig.test.json` 增 `../expression-server` 引用；`package-lock.json` 同步登记。
+装配与工程面改动：`packages/expression-adapter/package.json` devDependencies 增 `@lowcode-expr/server`（仅测试期端到端接线用，不进运行时依赖）；`packages/expression-adapter/tsconfig.test.json` 增 `../expression-server` 引用；`package-lock.json` 同步登记。
 
 ## 2. 契约衔接决策
 

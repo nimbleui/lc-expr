@@ -10,8 +10,8 @@
  * （phase='artifact'，params.kind='definition' + field）——附录 E 无 CONFIG_* 码（装配期配置
  * 错误走 EngineConfigError，持久化定义校验无冻结码），不新增错误码，复用 53 码集合。
  */
-import type { DependencyDescriptor, Diagnostic, ExpressionProfile, TypeRef } from '@expression/core';
-import { ALL_PROFILES, makeDiagnostic } from '@expression/core';
+import type { DependencyDescriptor, Diagnostic, ExpressionProfile, TypeRef } from '@lowcode-expr/core';
+import { ALL_PROFILES, makeDiagnostic } from '@lowcode-expr/core';
 
 /**
  * §11.5 八状态发布流程在**定义层**的五值投影（L2610 冻结映射）。

@@ -11,8 +11,8 @@
  * 处置六条（调用方承载，本模块只给判据）：整条丢弃、INVALID_EXPRESSION_VALUE + 四键标量 details、
  * span 省略（规则 9 第 1 级 none）、回传读数不进本端账本、不重放不降级重算、不 terminate 实例。
  */
-import type { ExecutionLimits, ExecutionStats } from '@expression/core';
-import { ALL_ERROR_CODES, ERROR_META, validateValue } from '@expression/core';
+import type { ExecutionLimits, ExecutionStats } from '@lowcode-expr/core';
+import { ALL_ERROR_CODES, ERROR_META, validateValue } from '@lowcode-expr/core';
 
 /** 入站违规描述：field 是违规字段名，reason 二分（值模型 / 读数域），全标量可进 details。 */
 export interface InboundViolation {

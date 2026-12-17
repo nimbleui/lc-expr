@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import {
   createExpressionEngine, snapshotProvider, lazyProvider, assertSafeKey, SafeKeyViolation,
   createInterpreter, createRegistryBuilder,
-} from '@expression/core';
-import type { CapabilityGrant, CompiledExpression, FunctionDefinition, TypeRef } from '@expression/core';
-import { registerStandardFunctions } from '@expression/functions';
+} from '@lowcode-expr/core';
+import type { CapabilityGrant, CompiledExpression, FunctionDefinition, TypeRef } from '@lowcode-expr/core';
+import { registerStandardFunctions } from '@lowcode-expr/functions';
 
 const registry = registerStandardFunctions().buildSnapshot();
 const fns = registry.definitions.map(d => d.name);

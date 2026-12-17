@@ -4,13 +4,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { FunctionDefinition, TypeRef } from '@expression/core';
+import type { FunctionDefinition, TypeRef } from '@lowcode-expr/core';
 import {
   validateExpressionDefinition, isDefinitionStale, planModeMigration, DEFINITION_STATUSES,
   createExpressionStore,
   createBusinessActionRegistry, createFunctionGovernance, DEFINITION_STATUS_PROJECTION,
-} from '@expression/adapter';
-import type { ExpressionDefinition, BusinessActionDefinition, PublishState } from '@expression/adapter';
+} from '@lowcode-expr/adapter';
+import type { ExpressionDefinition, BusinessActionDefinition, PublishState } from '@lowcode-expr/adapter';
 
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };
 const BOOLEAN: TypeRef = { kind: 'primitive', name: 'boolean' };

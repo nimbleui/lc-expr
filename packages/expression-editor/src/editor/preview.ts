@@ -5,7 +5,7 @@
  * 取 ctx.trace / stats。不复制求值器、不绕过 Capability 与预算：预览用的 grant / scope 必须由宿主显式传入
  * （fail-closed，编辑器不内置"全权预览 grant"）。编译失败与上下文构造失败分别归入独立状态，便于面板区分展示。
  */
-import type { ExpressionEngine, ExpressionProfile, TypeRef } from '@expression/core';
+import type { ExpressionEngine, ExpressionProfile, TypeRef } from '@lowcode-expr/core';
 import type { PreviewInput, PreviewResult } from '../types';
 import { mapDiagnostics } from '../diagnostics/diagnostics';
 

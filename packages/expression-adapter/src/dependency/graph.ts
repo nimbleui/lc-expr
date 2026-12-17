@@ -17,8 +17,8 @@
  * 降级口径（§8.3 规则 6）：增量调度可以不接（宿主拿 invalidate 返回做全量重算也行），
  * 但 register 的成环检查不可豁免——本模块的环检测是发布前检查，不依赖运行时。
  */
-import type { DependencyDescriptor, ExpressionError, Result } from '@expression/core';
-import { err, makeError, ok } from '@expression/core';
+import type { DependencyDescriptor, ExpressionError, Result } from '@lowcode-expr/core';
+import { err, makeError, ok } from '@lowcode-expr/core';
 
 /** 一条数据路径坐标（命名空间 + 路径段），写目标与失效入口共用。 */
 export interface DataPath {

@@ -4,10 +4,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lex, PROFILE_BASELINES } from '@expression/core';
+import { lex, PROFILE_BASELINES } from '@lowcode-expr/core';
 import {
   createExpressionEditor, offsetToPosition, positionToOffset, rangeFromOffsets, groupFunctionsByCategory,
-} from '@expression/editor';
+} from '@lowcode-expr/editor';
 import { makeWorkspace, STANDARD_REGISTRY } from './helpers';
 
 test('装配校验：engine 必填、profile 合法、maxCompletionItems 正整数', () => {

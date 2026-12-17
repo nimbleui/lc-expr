@@ -8,8 +8,8 @@
  *  - none：字符串、数字、模板、注释或词法错误片段内 → 不补全。
  * 每个条目带精确替换区间（当前标识符前缀），宿主编辑器直接按区间替换即可。
  */
-import { lex, PROFILE_BASELINES } from '@expression/core';
-import type { FunctionDefinition, TypeRef } from '@expression/core';
+import { lex, PROFILE_BASELINES } from '@lowcode-expr/core';
+import type { FunctionDefinition, TypeRef } from '@lowcode-expr/core';
 import type {
   CompletionContextKind, CompletionItem, CompletionKind, CompletionList, EditorModel,
 } from '../types';

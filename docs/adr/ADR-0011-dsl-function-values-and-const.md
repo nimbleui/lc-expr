@@ -73,7 +73,7 @@
 | `compilerVersion` | 1.1.0 → **1.2.0** | 语法面新增 `const`/`=`/`;` 与第 14 种节点 `Let`；值位置箭头由报错改为类型推导（Minor） |
 | `runtimeVersion` | 1.0.0 → **1.1.0** | 新写法可得出结果（旧写法结果不变），按「任一表达式的结果可能变化」升位 |
 | `coreApiVersion` | 1.1.0 → **1.2.0** | 公共类型面新增导出 `LetNode` 与 `NodeKind` 成员 |
-| `coreVersion` | 0.2.0 → **0.3.0** | 包发布版本聚合升位；7 个包的 `@expression/core` 钉版与 lockfile 同步 |
+| `coreVersion` | 0.2.0 → **0.3.0** | 包发布版本聚合升位；7 个包的 `@lowcode-expr/core` 钉版与 lockfile 同步 |
 
 测试新增：`packages/expression-core/test/const-function-values.test.ts`（19 用例：词法/语法、AST 契约、求值/作用域/遮蔽、函数值绑定调用传参返回、运行期拒绝码、纯度、类型推导、condition Profile、产物往返、外部 AST 形状校验）与 `packages/expression-editor/test/const-function-values.test.ts`（5 用例：高亮/补全、悬浮、格式化幂等、诊断与预览、调试视图）。全仓库 600 用例通过（含四端一致性 207 条金样向量，`ERR-lambda-position` 保持 `LAMBDA_NOT_ALLOWED`）。
 

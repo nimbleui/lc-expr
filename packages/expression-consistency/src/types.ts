@@ -6,7 +6,7 @@
  * 编译面另比对诊断序列（`code / severity / phase / params`，与 testkit 的 assertDiagnostics 同口径）。
  * 身份三件套（expressionId / executionId / traceId）与 elapsedMs 刻意不进差分（§13.3 / D.5 口径）。
  */
-import type { ExpressionProfile } from '@expression/core';
+import type { ExpressionProfile } from '@lowcode-expr/core';
 
 /** 一条差分向量的最小输入面（与附录 G.3 golden vectors 的前四列同形）。 */
 export interface DifferentialVector {

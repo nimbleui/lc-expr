@@ -4,13 +4,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { snapshotProvider } from '@expression/core';
+import { snapshotProvider } from '@lowcode-expr/core';
 import type {
   CapabilityGrant, ExpressionProfile, ExpressionValue, Result, SecurityPolicy,
-} from '@expression/core';
-import { registerStandardFunctions } from '@expression/functions';
-import { assertDiagnostics, assertRuntime, semanticsVectors } from '@expression/testkit';
-import { createServerRuntime } from '@expression/server';
+} from '@lowcode-expr/core';
+import { registerStandardFunctions } from '@lowcode-expr/functions';
+import { assertDiagnostics, assertRuntime, semanticsVectors } from '@lowcode-expr/testkit';
+import { createServerRuntime } from '@lowcode-expr/server';
 
 const registry = registerStandardFunctions().buildSnapshot();
 const policy: SecurityPolicy = {

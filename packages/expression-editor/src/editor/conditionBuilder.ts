@@ -6,7 +6,7 @@
  * 非法 spec 在装配边界 fail-closed：缺字段/类型错抛 TypeError，取值越界（非法路径、未知运算符、
  * 空组合、非有限数字）抛 RangeError。
  */
-import type { ExpressionEngine, ExpressionProfile, TypeRef } from '@expression/core';
+import type { ExpressionEngine, ExpressionProfile, TypeRef } from '@lowcode-expr/core';
 import type {
   ConditionBuildResult, ConditionComparison, ConditionSpec,
 } from '../types';

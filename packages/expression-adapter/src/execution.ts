@@ -3,7 +3,7 @@
  * 与 component/binding.ts 的 BindingExecutionInput 同形——绑定批先落地，本文件是后续
  * event/api/form 三域的共用面；两者刻意不合并成一个导出名，避免批 1 已审接口返工。
  */
-import type { CapabilityGrant, ExecutionLimits, ScopeProvider, ScopeSnapshot } from '@expression/core';
+import type { CapabilityGrant, ExecutionLimits, ScopeProvider, ScopeSnapshot } from '@lowcode-expr/core';
 
 /** 一次 Adapter 侧执行的授权与上下文输入；全部必填项由 createContext 复校（fail-closed）。 */
 export interface AdapterExecutionInput {

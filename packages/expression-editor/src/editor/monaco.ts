@@ -9,7 +9,7 @@
  * 注册面：语言定义、Monarch 高亮、补全、hover、格式化、诊断 markers（由宿主在内容变化时调
  * refreshDiagnostics 主动刷新）。坐标换算统一走 source.ts（UTF-16 偏移 ↔ 1 起算行列）。
  */
-import { RESERVED_WORDS } from '@expression/core';
+import { RESERVED_WORDS } from '@lowcode-expr/core';
 import type { CompletionKind, ExpressionEditor, HighlightKind } from '../types';
 import { offsetToPosition, positionToOffset, clampOffset } from './source';
 

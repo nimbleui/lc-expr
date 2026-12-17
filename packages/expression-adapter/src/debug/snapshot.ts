@@ -22,8 +22,8 @@
  * 拒绝码复用 53 码集合（ADR-0003 B3 先例）：授权不过 → ACCESS_DENIED（security）；
  * 形状非法 → ARTIFACT_INVALID（details.kind='debug-snapshot' + field）。不新增错误码。
  */
-import type { Result } from '@expression/core';
-import { err, makeError, ok } from '@expression/core';
+import type { Result } from '@lowcode-expr/core';
+import { err, makeError, ok } from '@lowcode-expr/core';
 import type { ExpressionDebugSnapshotRow } from '../config/store';
 
 /**

@@ -8,10 +8,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createExpressionEngine, snapshotProvider, serializeAst,
-} from '@expression/core';
-import type { CapabilityGrant, ExpressionProfile } from '@expression/core';
-import { registerStandardFunctions } from '@expression/functions';
-import { assertDiagnostics, assertRuntime, semanticsVectors } from '@expression/testkit';
+} from '@lowcode-expr/core';
+import type { CapabilityGrant, ExpressionProfile } from '@lowcode-expr/core';
+import { registerStandardFunctions } from '@lowcode-expr/functions';
+import { assertDiagnostics, assertRuntime, semanticsVectors } from '@lowcode-expr/testkit';
 
 const registry = registerStandardFunctions().buildSnapshot();
 const policy = {

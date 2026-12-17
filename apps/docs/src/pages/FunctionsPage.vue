@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { getManifest } from '@expression/functions';
+import { getManifest } from '@lowcode-expr/functions';
 
 interface ManifestType {
   kind: string;
@@ -81,7 +81,7 @@ function signature(f: ManifestFn): string {
 <template>
   <h1>标准函数库</h1>
   <p class="lead">
-    共 {{ manifest.length }} 个内置函数，全部来自 <code>@expression/functions</code> 的
+    共 {{ manifest.length }} 个内置函数，全部来自 <code>@lowcode-expr/functions</code> 的
     <code>functions.manifest.json</code> 清单。它们是 Registry 中的扁平函数名，不是命名空间成员；
     既可直接调用（<code>filter(page.rows, r =&gt; ...)</code>），也可作为管道阶段（<code>page.rows |&gt; filter(r =&gt; ...)</code>）。
     需要业务/平台专属函数时，见 <a href="#/custom-functions">自定义函数</a>。

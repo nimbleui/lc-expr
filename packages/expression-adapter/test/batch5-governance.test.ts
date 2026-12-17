@@ -3,15 +3,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeError } from '@expression/core';
-import type { FunctionDefinition, TypeRef } from '@expression/core';
+import { makeError } from '@lowcode-expr/core';
+import type { FunctionDefinition, TypeRef } from '@lowcode-expr/core';
 import {
   compareFunctionVersions, createExpressionStore, createFunctionGovernance,
   diffSourceLines, restoreDefinitionFromRevision,
-} from '@expression/adapter';
+} from '@lowcode-expr/adapter';
 import type {
   ExpressionDefinition, ExpressionStore, FunctionPublishRecord, PublishState,
-} from '@expression/adapter';
+} from '@lowcode-expr/adapter';
 
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };
 const BOOLEAN: TypeRef = { kind: 'primitive', name: 'boolean' };

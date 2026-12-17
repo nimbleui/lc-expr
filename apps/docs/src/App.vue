@@ -101,7 +101,7 @@ const current = computed(() => routes[path.value]!);
       </nav>
 
       <div class="sidebar-foot">
-        <div>@expression/core · 纯 TypeScript</div>
+        <div>@lowcode-expr/core · 纯 TypeScript</div>
         <div>AST 解释执行，无 eval / new Function</div>
       </div>
     </aside>

@@ -7,7 +7,7 @@
  * diagnostics 的 code/severity/phase/params 与 value / error.code / error.phase / error.details；
  * 诊断与错误的 span、stats.steps、调用序列由 test/ 下的用例直接读引擎返回值断言，testkit 暂无对应入口。
  */
-import type { Diagnostic, ExpressionError, ExpressionValue, Result } from '@expression/core';
+import type { Diagnostic, ExpressionError, ExpressionValue, Result } from '@lowcode-expr/core';
 import semanticsVectors from './vectors/semantics.vectors.json';
 
 /** 冻结的语义 vectors 数据包（附录 A 逐行 × 附录 E 逐码导出，G.3 的 oracle）；原样转出 JSON，不做运行时改写或排序。 */

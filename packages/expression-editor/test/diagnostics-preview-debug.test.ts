@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conditionSpecToSource } from '@expression/editor';
+import { conditionSpecToSource } from '@lowcode-expr/editor';
 import { makeGrant, makeWorkspace } from './helpers';
 
 test('诊断：合法表达式零诊断；语法错误带精确区间', () => {

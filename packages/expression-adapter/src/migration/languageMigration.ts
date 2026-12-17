@@ -29,11 +29,11 @@
  */
 import {
   ALL_PROFILES, createExpressionEngine, err, makeError, ok, snapshotProvider,
-} from '@expression/core';
+} from '@lowcode-expr/core';
 import type {
   CapabilityGrant, CompiledExpression, Diagnostic, ExecutionContext, ExecutionLimits, ExpressionProfile,
   ExpressionValue, FunctionRegistrySnapshot, Result, ScopeProvider, SecurityPolicy, SecurityPolicySnapshot,
-} from '@expression/core';
+} from '@lowcode-expr/core';
 import type { ExpressionDefinition } from '../config/definition';
 import { validateExpressionDefinition } from '../config/definition';
 import type { ExpressionStore } from '../config/store';

@@ -1,5 +1,5 @@
 /**
- * @expression/editor 公共导出面（§15：expression-editor 包）。
+ * @lowcode-expr/editor 公共导出面（§15：expression-editor 包）。
  *
  * 模块布局与 §15 对齐：editor/（高亮、面板、预览、调试、Monaco 适配、条件构建器）、
  * completion/、diagnostics/、hover/、formatter/、vue/（框架无关控制器）。

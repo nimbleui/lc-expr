@@ -1,4 +1,4 @@
-import type { ExpressionProfile, TypeRef } from '@expression/core';
+import type { ExpressionProfile, TypeRef } from '@lowcode-expr/core';
 
 /** 实验台默认上下文：命名空间 page / form / env 对应策略允许的三个命名空间 */
 export const DEFAULT_CONTEXT = {

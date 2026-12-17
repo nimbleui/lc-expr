@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
   createBrowserLeg, createCoreLeg, defaultCoreEntry, defaultFunctionsEntry, stableStringify,
-} from '@expression/consistency';
-import type { DifferentialVector } from '@expression/consistency';
+} from '@lowcode-expr/consistency';
+import type { DifferentialVector } from '@lowcode-expr/consistency';
 
 test('浏览器沙箱：只含浏览器标准全局，process/require/Buffer/module/global/exports 均不可见', () => {
   assert.equal(existsSync(defaultCoreEntry()), true, `core dist missing: ${defaultCoreEntry()}`);

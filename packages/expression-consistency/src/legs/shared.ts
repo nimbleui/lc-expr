@@ -2,10 +2,10 @@
  * 四腿共享的装配口径：租户、策略、授权快照与向量上下文。
  * 四端必须使用同一份 policy / grant / 上下文构造口径，否则差分测到的是"配置差异"而不是"实现差异"。
  */
-import { snapshotProvider } from '@expression/core';
+import { snapshotProvider } from '@lowcode-expr/core';
 import type {
   CapabilityGrant, ExpressionProfile, FunctionRegistrySnapshot, ScopeProvider, SecurityPolicy,
-} from '@expression/core';
+} from '@lowcode-expr/core';
 
 /** 向量对账专用租户（与 expression-server/test/consistency.test.ts 同值）。 */
 export const VECTOR_TENANT_ID = 't-v';

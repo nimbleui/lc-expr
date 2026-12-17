@@ -5,8 +5,8 @@
  * FunctionDefinition（description / params / returns / category / version），变量说明取自
  * ScopeProvider.schema 沿成员链逐层解析的 TypeRef；不复制任何第二套类型或文档数据。
  */
-import { lex, PROFILE_BASELINES } from '@expression/core';
-import type { FunctionDefinition, Token } from '@expression/core';
+import { lex, PROFILE_BASELINES } from '@lowcode-expr/core';
+import type { FunctionDefinition, Token } from '@lowcode-expr/core';
 import type { EditorModel, HoverInfo } from '../types';
 import {
   clampOffset, collectComments, isInComment, rangeFromSpan,

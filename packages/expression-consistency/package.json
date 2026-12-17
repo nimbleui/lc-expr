@@ -1,14 +1,14 @@
 {
-  "name": "@expression/consistency",
+  "name": "@lowcode-expr/consistency",
   "version": "0.1.0",
   "description": "四端一致性差分矩阵（§18.5 / 附录 G.3 T3）：浏览器主线程 / Node / Web Worker / 服务端四腿逐字段比对与报告",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "dependencies": {
-    "@expression/core": "0.4.0",
-    "@expression/functions": "0.1.0",
-    "@expression/server": "0.1.0",
-    "@expression/worker": "0.1.0"
+    "@lowcode-expr/core": "0.4.0",
+    "@lowcode-expr/functions": "0.1.0",
+    "@lowcode-expr/server": "0.1.0",
+    "@lowcode-expr/worker": "0.1.0"
   },
-  "devDependencies": { "@expression/testkit": "0.1.0" }
+  "devDependencies": { "@lowcode-expr/testkit": "0.1.0" }
 }

@@ -6,13 +6,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createExpressionEngine, ok, snapshotProvider,
-} from '@expression/core';
-import type { CapabilityGrant, ExpressionEngine, SecurityPolicy, TypeRef } from '@expression/core';
-import { registerStandardFunctions } from '@expression/functions';
+} from '@lowcode-expr/core';
+import type { CapabilityGrant, ExpressionEngine, SecurityPolicy, TypeRef } from '@lowcode-expr/core';
+import { registerStandardFunctions } from '@lowcode-expr/functions';
 import {
   assembleScopeSnapshot, assertNamespaceRegistration, compileBinding, evaluateBinding,
-} from '@expression/adapter';
-import type { ComponentExpressionBinding, ContextLayer } from '@expression/adapter';
+} from '@lowcode-expr/adapter';
+import type { ComponentExpressionBinding, ContextLayer } from '@lowcode-expr/adapter';
 
 const NUMBER: TypeRef = { kind: 'primitive', name: 'number' };
 const STRING: TypeRef = { kind: 'primitive', name: 'string' };

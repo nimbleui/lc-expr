@@ -5,10 +5,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRuntimeMetrics, createServerRuntime } from '@expression/server';
+import { createRuntimeMetrics, createServerRuntime } from '@lowcode-expr/server';
 import type {
   ExecutionObservation, MetricsSummary, RuntimeMetrics, ServerAuditEntry, ServerEvalRequest,
-} from '@expression/server';
+} from '@lowcode-expr/server';
 import { makeGrant, makePolicy, makeTenantConfig } from './helpers';
 
 function obs(overrides: Partial<ExecutionObservation> = {}): ExecutionObservation {
