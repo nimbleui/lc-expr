@@ -57,7 +57,7 @@ jobs:
           NAME="lc-expr-docs-v${VERSION}-${SHORT_SHA}"
           echo "ARTIFACT_NAME=${NAME}" >> "$GITHUB_ENV"
           mkdir -p release
-          (cd apps/docs/dist && zip -qr "../../release/${NAME}.zip" .)
+          (cd apps/docs/dist && zip -qr "../../../release/${NAME}.zip" .)
           ls -lh "release/${NAME}.zip"
           unzip -l "release/${NAME}.zip" | head -20
 
