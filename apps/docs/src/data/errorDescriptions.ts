@@ -22,7 +22,7 @@ export const ERROR_DESCRIPTIONS: Record<string, string> = {
   SEM_IMPRECISE_LITERAL: '整数字面量超出 2^53-1，无法精确表示（§4.2.3）',
   SEM_SOURCE_TOO_LARGE: '表达式源码长度超过 maxSourceLength（§4.2.6）',
   DEPENDENCY_CYCLE: '平台侧依赖图 register 检出循环依赖；Core 不产出此码（§8.3）',
-  UNSPECIFIED_SEMANTICS: '文档未定义的语义组合（含对函数值取成员、调用非函数值），拒绝执行而不是由实现补语义（§1.3）',
+  UNSPECIFIED_SEMANTICS: '文档未定义的语义组合（含对不可变绑定赋值、函数值未开放属性、调用非函数值），拒绝执行而不是由实现补语义（§1.3）',
   TYPE_MISMATCH: '类型不符：期望类型、condition 约束、函数实参或返回值不匹配（§9.2 / §11.4）',
   TYPE_OPERATOR_ERROR: '运算符两侧类型不满足要求，如字符串参与算术运算（附录 A.3）',
   NUMERIC_OVERFLOW: '数值运算结果超出有限范围（NaN / ±Infinity）（附录 A.3）',
@@ -54,6 +54,6 @@ export const ERROR_DESCRIPTIONS: Record<string, string> = {
   WORKER_PROTOCOL_MISMATCH: 'Worker 握手失败：信封结构或协议版本不匹配（§7.6.1）',
   WORKER_UNAVAILABLE: 'Worker 崩溃或线程池耗尽（§7.6.1）',
   WORKER_RESULT_TOO_LARGE: 'Worker 消息超过字节上限（§7.6.1）',
-  RUNTIME_ERROR: '运行期通用错误：Provider 读取出错或宿主函数抛出异常（§5.4）',
+  RUNTIME_ERROR: '运行期通用错误：Provider 读取出错、宿主函数抛出异常，或未捕获的 DSL throw（§5.4）',
   ENGINE_DISPOSED: '引擎已 dispose 后仍尝试编译或执行（§5.3）',
 };
